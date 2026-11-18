@@ -1,0 +1,17 @@
+{
+  "name": "@hands-our/config",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "tsconfig",
+    "tailwind-preset.js",
+    "tailwind-preset.d.ts"
+  ],
+  "exports": {
+    "./tsconfig/*": "./tsconfig/*",
+    "./tailwind-preset": {
+      "types": "./tailwind-preset.d.ts",
+      "default": "./tailwind-preset.js"
+    }
+  }
+}

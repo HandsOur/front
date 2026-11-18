@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main, develop, 'feat/**', 'fix/**']
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.6.0
+
+      # .nvmrc 를 단일 출처로 쓴다 — 여기 버전을 또 적으면 두 곳이 어긋난다.
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: 타입 체크
+        run: pnpm type-check
+
+      # `pnpm lint` 는 --fix 라 CI 에서 쓰면 안 된다. 고쳐 놓고 통과시켜 버린다.
+      - name: 린트
+        run: pnpm --filter web exec eslint .
+
+      - name: 테스트
+        run: pnpm test
+
+      - name: 빌드
+        run: pnpm --filter web build

@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Pretendard (스펙 1.0절 확정).
+ *
+ * `next/font/local` 대신 @font-face 를 직접 쓰는 이유 —
+ * next/font 는 파일마다 **생성된 이름**(`__Pretendard_abc123`)을 붙인다. 그런데 RN 쪽은
+ * 번들한 정적 파일의 PostScript 이름인 `Pretendard` 를 그대로 쓴다. 공용 프리셋
+ * (`@hands-our/config/tailwind-preset`)이 `font-sans` 를 양쪽에 똑같이 먹이려면
+ * **글꼴 이름이 두 플랫폼에서 같아야 한다.**
+ *
+ * `font-display: swap` 은 선택이 아니다. 가변 폰트 한글 전체 글리프라 2MB 다 —
+ * 블로킹으로 두면 웹뷰 첫 화면이 그만큼 늦는다(스펙 6절이 재는 바로 그 시간).
+ * 먼저 시스템 글꼴로 그리고 나중에 교체한다. layout.tsx 의 preload 와 짝이다.
+ */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* shadcn 이 읽는 의미 변수. 값은 프리셋 토큰과 같은 색이다. */
+    --background: 0 0% 100%; /* grayscale-0  #FFFFFF */
+    --foreground: 0 0% 13%; /* grayscale-800 #222222 */
+    --muted: 0 0% 97%; /* grayscale-100 #F8F8F8 */
+    --muted-foreground: 0 0% 42%; /* grayscale-600 #6C6C6C */
+    --destructive: 14 100% 43%; /* red-500      #D93400 */
+    --destructive-foreground: 0 0% 100%;
+    --ring: 25 100% 50%; /* primary-500  #FF6B00 */
+    --radius: 0.75rem; /* 12px — Figma 카드·검색창 모서리 */
+
+    /**
+     * 네이티브가 알려주는 안전 영역 (스펙 7절).
+     * 브라우저에서는 0 이고, 앱 안에서는 브릿지가 `app.init` 을 받아 덮어쓴다.
+     */
+    --safe-area-top: 0px;
+    --safe-area-bottom: 0px;
+  }
+
+  html {
+    /* 입력 포커스 시 iOS 가 화면을 확대하는 것을 막는다. 웹뷰에서 특히 거슬린다. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-300 leading-150 text-text antialiased;
+  }
+
+  /**
+   * 영상·카메라 화면이 검은 배경이라, 그 위의 선택 영역이 안 보이면 안 된다.
+   * primary-500 은 검은 배경과 약 7.4:1 로 잘 보인다 (스펙 4절).
+   */
+  ::selection {
+    @apply bg-brand-tint text-brand-on-tint;
+  }
+}

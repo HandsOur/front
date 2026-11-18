@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="핸즈아워">
+  <!--
+    핸즈아워 마크 — "움직임".
+    수어는 손 모양이 아니라 궤적이다. 앞선 획이 잔상으로 남아 그걸 말한다.
+
+    색은 전부 design-tokens.md 의 토큰이다. 새 hex 는 없다:
+      잔상 바깥 red-100 / 잔상 안 red-300 / 본 획 primary-500 / 기점 red-700
+    바탕이 흰색인 이유 — 틴트(#FFE9D9) 위에서는 연한 잔상이 배경에 먹힌다(대비 1.1~1.6).
+    기점이 진한 이유 — 지름이 전체의 13% 라 32px 에서 4px 이 된다. 연하면 사라진다.
+
+    이 파일을 고치면 src/shared/ui/Logo 도 같이 고친다. 둘은 같은 그림이어야 한다.
+  -->
+  <rect width="120" height="120" rx="27" fill="#FFFFFF"/>
+  <path d="M28 94 C28 54 46 32 70 30" fill="none" stroke="#F7D6CC" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 94 C40 52 58 28 84 26" fill="none" stroke="#F0AE99" stroke-width="11" stroke-linecap="round"/>
+  <path d="M53 94 C53 50 72 24 98 22" fill="none" stroke="#FF6B00" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="53" cy="94" r="8" fill="#A32700"/>
+</svg>

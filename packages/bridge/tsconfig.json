@@ -1,0 +1,9 @@
+{
+  "extends": "@hands-our/config/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["es2022", "dom"],
+    "types": [],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts"]
+}
