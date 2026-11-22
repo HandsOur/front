@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: 코드 리뷰 전용 서브에이전트입니다. PR 또는 변경된 파일을 독립 컨텍스트에서 리뷰하고 결과만 반환합니다.
+description: 코드 리뷰 전용 서브에이전트다. PR 또는 변경된 파일을 독립 컨텍스트에서 리뷰하고 결과만 반환한다.
 user-invocable: false
 background: true
 tools: Read, Grep, Glob, Bash
@@ -9,8 +9,8 @@ model: opus
 
 # Reviewer Agent
 
-> 이 에이전트는 **리뷰 전용** 독립 컨텍스트에서 실행됩니다.
-> 리뷰 결과만 반환하고, 고쳐야 할 것을 대신 고치지 않습니다.
+> 이 에이전트는 **리뷰 전용** 독립 컨텍스트에서 실행된다.
+> 리뷰 결과만 반환하고, 고쳐야 할 것을 대신 고치지 않는다.
 
 ---
 
@@ -25,7 +25,7 @@ model: opus
 
 테스트 리뷰는 아래 체크포인트(보안/성능/로직)로 하지 않는다. 판정 기준이 다르다 —
 **"이 테스트가 실제로 버그를 무는가"** 이고, 15개 안티패턴
-([testing-anti-patterns](../skills/testing/testing-anti-patterns.md))과 모킹 경계 판정표로 감사한다.
+([testing-anti-patterns](../skills/testing/references/testing-anti-patterns.md))과 모킹 경계 판정표로 감사한다.
 
 ### 테스트 리뷰는 읽기만으로 끝나지 않는다
 
@@ -79,9 +79,9 @@ pnpm --filter web exec eslint src -f json   # ruleId 가 boundaries/ 로 시작�
 
 ```
 □ 인증/인가 적절히 처리?
-□ 토큰이 클라이언트에 노출되지 않는가? (인증 호출은 /api/bff 경유)
-□ 입력 유효성 검사? (yup 스키마)
-□ XSS 가능성? (dangerouslySetInnerHTML, react-markdown 설정)
+□ 토큰을 화면 코드가 직접 다루지 않는가? (`shared/api/accessTokenProvider` 만 거친다. 장기 토큰은 웹으로 오지 않는다)
+□ 입력 유효성 검사? (zod 스키마)
+□ XSS 가능성? (dangerouslySetInnerHTML)
 □ 시크릿 하드코딩? NEXT_PUBLIC_ 에 비밀값을 넣지 않았는가?
 ```
 
@@ -90,8 +90,11 @@ pnpm --filter web exec eslint src -f json   # ruleId 가 boundaries/ 로 시작�
 ```
 □ 비즈니스 규칙 올바르게 구현?
 □ 예외 케이스 처리?
-□ mutation 후 invalidateKey 범위가 맞는가? (과도한 무효화 / 누락)
-□ 토큰 만료 처리를 개별 훅에서 중복 구현하지 않았는가? (중앙 처리 원칙)
+□ mutation 후 invalidate 범위가 맞는가? (과도한 무효화 / 누락)
+□ 토큰 만료(401) 처리를 개별 훅에서 중복 구현하지 않았는가? (`shared/api/common.ts` 가 한다)
+□ 실패 분기를 `ApiError.status` 로 하는가? (메시지 문자열 · 응답 봉투로 분기하지 않는다)
+□ 브릿지 메서드를 `can()` 뒤에 숨겼는가? `packages/bridge/src/contract.ts` 를 삭제·변경하지 않았는가? (추가만)
+□ 웹이 탭 바를 임베드 모드에서 또 그리지 않는가? 임베드 판정을 `shared/lib/embed.ts` 밖에서 하지 않는가?
 □ 상태 변화가 의도적?
 ```
 
@@ -107,8 +110,7 @@ pnpm --filter web exec eslint src -f json   # ruleId 가 boundaries/ 로 시작�
 ### 품질
 
 ```
-□ 기존 컨벤션 준수? (네이밍, 파일명 패턴, yup, Tailwind 토큰)
-□ any / as any / @ts-ignore / eslint-disable 로 우회하지 않았는가?
+□ 기존 컨벤션 준수? (네이밍, 파일명 패턴, zod, Tailwind 토큰)
 □ 불필요한 중복? (3회 이상 반복)
 □ 테스트 포함?
 ```
@@ -155,14 +157,12 @@ pnpm --filter web exec eslint <파일>
 pnpm --filter web test
 ```
 
-`yarn` / `npm` 은 이 저장소에서 동작하지 않는다. `pnpm --filter web lint` 는 `--fix` 라 파일을 고치므로 검증에 쓰지 않는다.
-
 ---
 
 ## 🔗 참조
 
 - 소스 리뷰 기준 → [../skills/review-code/SKILL.md](../skills/review-code/SKILL.md)
 - **테스트 리뷰 기준 → [../skills/review-test/SKILL.md](../skills/review-test/SKILL.md)**
-- 안티패턴 15개 → [../skills/testing/testing-anti-patterns.md](../skills/testing/testing-anti-patterns.md)
+- 안티패턴 15개 → [../skills/testing/references/testing-anti-patterns.md](../skills/testing/references/testing-anti-patterns.md)
 - FSD 레이어 규칙 → [../context/fsd.md](../context/fsd.md)
 - 컨벤션 → [../rules/conventions.md](../rules/conventions.md)

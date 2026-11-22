@@ -1,14 +1,14 @@
 ---
 name: business-logic
-description: 프론트엔드 비즈니스 로직 패턴 skill입니다. "이 로직 어떻게 구조화해?", "어느 레이어에 둬야 해?", "상태 관리 설계해줘", "쿼리 무효화 어디까지 해?" 라고 하면 이 skill이 활성화됩니다.
+description: 프론트엔드 비즈니스 로직 패턴 skill이다. "이 로직 어떻게 구조화해?", "어느 레이어에 둬야 해?", "상태 관리 설계해줘", "쿼리 무효화 어디까지 해?" 라고 하면 이 skill이 활성화된다.
 allowed-tools: Read, Grep
 model: opus
 ---
 
 # Business Logic Skill — 프론트엔드 비즈니스 로직 패턴
 
-> "설계도를 먼저 그리는 건축가"처럼 작동합니다.
-> UI 코드보다 **레이어 배치와 데이터 흐름**을 먼저 정합니다.
+> "설계도를 먼저 그리는 건축가"처럼 작동한다.
+> UI 코드보다 **레이어 배치와 데이터 흐름**을 먼저 정한다.
 
 ---
 
@@ -24,7 +24,7 @@ model: opus
 
 ## 1. 상태를 어디에 둘 것인가
 
-먼저 **상태의 종류**를 분류합니다. 이 분류가 곧 저장 위치입니다.
+먼저 **상태의 종류**를 분류한다. 이 분류가 곧 저장 위치다.
 
 | 종류 | 예 | 저장 위치 |
 | --- | --- | --- |
@@ -32,10 +32,9 @@ model: opus
 | URL 로 표현 가능 | 검색어, 탭, 페이지 | `useSearchParams` / 라우트 |
 | 화면 하나의 UI 상태 | 모달 열림, 입력값 | 컴포넌트 로컬 `useState` |
 | 폼 상태 | 전체 폼 값/에러 | `react-hook-form` (`FormProvider`) |
-| 앱 전역 | 로그인 세션, SSE 연결 | `src/app/providers/` Context |
+| 앱 전역 | 브릿지 연결, 안전 영역, 웹뷰 인증 | `src/app/providers/` Context |
 
-> **zustand 는 설치돼 있지만 이 프로젝트에서 쓰지 않습니다.** 새로 도입하려면 먼저 논의하세요.
-> 대부분의 "전역 상태"는 사실 서버 상태이고, TanStack Query 캐시가 이미 그 역할을 합니다.
+> 대부분의 "전역 상태"는 사실 서버 상태이고, TanStack Query 캐시가 이미 그 역할을 한다.
 
 ```ts
 // ✅ 파생 값은 상태로 두지 않는다
@@ -74,7 +73,10 @@ shared/    도메인을 모르는 도구
 
 ## 3. 조회 — 쿼리 팩토리
 
-**쿼리 키는 팩토리가 소유합니다.** 컴포넌트에서 배열을 손으로 쓰지 않습니다.
+**쿼리 키는 팩토리가 소유한다.** 컴포넌트에서 배열을 손으로 쓰지 않는다.
+
+> 3 · 4절의 코드는 onsquad 의 것이다(크루 도메인 · 응답 봉투). **형태만** 본다.
+> 여기서는 `queryFn` 이 fetch 결과를 그대로 돌려준다(봉투 없음).
 
 ```ts
 // entities/crew/api/crew.queries.ts
@@ -89,14 +91,16 @@ export const crewQueries = {
     }),
 
   detail: ({ crewId }: CrewDetailGetFetchParams) =>
-    makeQueryOptions([...crewQueries.root(), 'detail', crewId], () => crewDetailGetFetch({ crewId })),
+    queryOptions({
+      queryKey: [...crewQueries.root(), 'detail', crewId],
+      queryFn: () => crewDetailGetFetch({ crewId }),
+    }),
 };
 ```
 
-- **상위 키를 스프레드**해서 만듭니다 → `invalidateQueries({ queryKey: crewQueries.lists() })` 하나로 목록 전체 무효화
-- `makeQueryOptions` 는 응답 봉투의 `error` 를 `QueryError` 로 바꿔 던지고 `throwOnError: false` 를 겁니다
-  (일부 위젯 실패가 화면 전체를 막지 않게 하려는 의도)
-- 무한스크롤은 `infiniteQueryOptions` + `getNextPageParam`. **페이지 계산 로직도 팩토리 안에 둡니다**
+- **상위 키를 스프레드**해서 만든다 → `invalidateQueries({ queryKey: crewQueries.lists() })` 하나로 목록 전체 무효화
+- 실패는 `shared/api/common.ts` 가 던진 `ApiError` 가 그대로 쿼리 에러가 된다. **`error.status` 로 분기한다**
+- 무한스크롤은 `infiniteQueryOptions` + `getNextPageParam`. **페이지 계산 로직도 팩토리 안에 둔다**
 
 ---
 
@@ -104,11 +108,17 @@ export const crewQueries = {
 
 ```ts
 // features/crew/detail/model/useLeaveCrewMutation.ts
-export const useLeaveCrewMutation = ({ crewId }: { crewId: number }) =>
-  useApiMutation({
-    fetcher: () => crewMemberLeaveFetch({ crewId }),
-    invalidateKeys: [crewQueries.detail({ crewId }).queryKey, crewQueries.lists()],
+export const useLeaveCrewMutation = ({ crewId }: { crewId: number }) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => crewMemberLeaveFetch({ crewId }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: crewQueries.detail({ crewId }).queryKey });
+      await queryClient.invalidateQueries({ queryKey: crewQueries.lists() });
+    },
   });
+};
 ```
 
 ### invalidate 범위 정하는 법
@@ -119,15 +129,15 @@ export const useLeaveCrewMutation = ({ crewId }: { crewId: number }) =>
   너무 넓으면 → 불필요한 재요청이 폭증한다 (root() 를 통째로 넣는 습관이 대표적)
 ```
 
-- `useApiMutation` 이 이미 해주는 것: 응답 봉투 에러 → `QueryError` 변환, 성공 시 invalidate, 실패 시 토스트
-- **토큰 만료는 다시 다루지 마세요.** `get-query-client.ts` 의 캐시 `onError` 에서 중앙 처리됩니다
-- 낙관적 업데이트가 필요하면 `options.onMutate` / `onError` 로 롤백까지 한 쌍으로 씁니다
+- `useMutation` 의 `onSuccess` 에서 `queryClient.invalidateQueries` 를 직접 부른다
+- **토큰 만료(401)는 다시 다루지 않는다.** `shared/api/common.ts` 가 한 번 갱신하고 재시도한다
+- 낙관적 업데이트가 필요하면 `options.onMutate` / `onError` 로 롤백까지 한 쌍으로 쓴다
 
 ---
 
 ## 5. 순수 로직은 `lib/` 로
 
-훅에서 계산·변환·포맷을 끄집어냅니다. 이게 테스트하기 가장 쉬운 코드입니다.
+훅에서 계산·변환·포맷을 끄집어낸다. 이게 테스트하기 가장 쉬운 코드다.
 
 ```ts
 // entities/notification/lib/formatNotificationDate.ts
@@ -137,8 +147,8 @@ export const formatNotificationDate = (iso: string): string => { /* … */ };
 export const getUpdateProfileCleansingData = (form: ProfileFormValues): UpdateProfileParams => ({ /* … */ });
 ```
 
-- API 응답 ↔ 화면 표현 사이의 변환은 `get{Target}CleansingData` 패턴으로 분리합니다
-- 순수 함수와 순수 훅은 **단위 테스트 대상**입니다 → [testing](../testing/SKILL.md)
+- API 응답 ↔ 화면 표현 사이의 변환은 `get{Target}CleansingData` 패턴으로 분리한다
+- 순수 함수와 순수 훅은 **단위 테스트 대상**이다 → [testing](../testing/SKILL.md)
 
 ---
 
@@ -150,9 +160,9 @@ model/use{Action}Mutation.ts                   ← 제출 시 호출할 mutation
 ui/{Name}Form.tsx                              ← FormProvider + 필드 조합
 ```
 
-- `FormProvider` + `useFormContext` — `formMethod` 를 props 로 내리지 않습니다
-- 정규식은 `shared/config/regexp.ts` 에서 가져옵니다. 스키마마다 복붙하지 않습니다
-- 제출 전 데이터 가공이 필요하면 `lib/get…CleansingData` 로 빼고, 폼 컴포넌트는 호출만 합니다
+- `FormProvider` + `useFormContext` — `formMethod` 를 props 로 내리지 않는다
+- 정규식은 스키마마다 복붙하지 않고 `shared/config/` 에 상수로 모은다
+- 제출 전 데이터 가공이 필요하면 `lib/get…CleansingData` 로 빼고, 폼 컴포넌트는 호출만 한다
 
 ---
 
@@ -163,7 +173,7 @@ ui/{Name}Form.tsx                              ← FormProvider + 필드 조합
 같은 로직이 3곳 → 공통 레이어로 내린다
 ```
 
-내릴 위치는 **도메인 용어를 아는가**로 갈립니다.
+내릴 위치는 **도메인 용어를 아는가**로 갈린다.
 
 ```
 도메인을 안다  → entities/{도메인}/lib
@@ -171,13 +181,13 @@ ui/{Name}Form.tsx                              ← FormProvider + 필드 조합
 ```
 
 두 feature 가 같은 컴포넌트를 필요로 하면, 한쪽이 다른 쪽을 import 하는 게 아니라
-**공통분모를 아래로 내립니다.** (형제 슬라이스 import 는 린트가 막으므로 애초에 통과하지 않습니다.)
+**공통분모를 아래로 내린다.** (형제 슬라이스 import 는 린트가 막으므로 애초에 통과하지 않는다.)
 
 ---
 
 ## 8. 추가 리소스
 
-- 데이터 흐름 전체 / BFF / 인증 → [context/architecture.md](../../context/architecture.md)
+- 데이터 흐름 전체 / 인증 / 임베드 → [context/architecture.md](../../context/architecture.md)
 - FSD 레이어 규칙 → [context/fsd.md](../../context/fsd.md)
 - 컴포넌트 패턴 → [component-gen](../component-gen/SKILL.md)
 - 컨벤션 → [conventions](../conventions/SKILL.md)

@@ -1,6 +1,6 @@
 ---
 name: analyzer
-description: 코드 분석 전용 서브에이전트입니다. scanner 결과를 입력받아 문제 원인 분석과 FSD 레이어 배치 판정, 리팩토링 우선순위를 결정합니다.
+description: 코드 분석 전용 서브에이전트다. scanner 결과를 입력받아 문제 원인 분석과 FSD 레이어 배치 판정, 리팩토링 우선순위를 결정한다.
 user-invocable: false
 tools: Read, Grep, Glob
 model: sonnet
@@ -8,8 +8,8 @@ model: sonnet
 
 # Analyzer Agent
 
-> 이 에이전트는 **코드 분석 전용** 독립 컨텍스트에서 실행됩니다.
-> scanner output 기반으로 분석하며, 파일 직접 읽기는 critical/high 파일에만 한정합니다.
+> 이 에이전트는 **코드 분석 전용** 독립 컨텍스트에서 실행된다.
+> scanner output 기반으로 분석하며, 파일 직접 읽기는 critical/high 파일에만 한정한다.
 
 ---
 

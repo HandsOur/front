@@ -1,23 +1,23 @@
 ---
 name: review-code
-description: 코드 리뷰 skill입니다. "이 코드 리뷰해줘", "PR 검토해줘", "뭐가 문제야?" 라고 하면 이 skill이 활성화됩니다.
+description: 코드 리뷰 skill이다. "이 코드 리뷰해줘", "PR 검토해줘", "뭐가 문제야?" 라고 하면 이 skill이 활성화된다.
 allowed-tools: Read, Grep, Bash(git diff:*), Bash(git status:*), Agent
 model: opus
 ---
 
 # Code Review Skill — 코드 리뷰 가이드
 
-> **이 스킬은 가이드라인 참조 전용입니다.**
-> 실제 리뷰 실행은 반드시 `reviewer` subagent에 위임하세요.
-> 메인 컨텍스트에서 직접 git diff를 읽고 리뷰 결과를 작성하지 마세요.
+> **이 스킬은 가이드라인 참조 전용이다.**
+> 실제 리뷰 실행은 반드시 `reviewer` subagent에 위임한다.
+> 메인 컨텍스트에서 직접 git diff를 읽고 리뷰 결과를 작성하지 않는다.
 >
 > ```
 > Agent 도구 → reviewer (agents/reviewer.md) → 별도 컨텍스트에서 실행
 > ```
 >
-> "꼼꼼한 시니어 개발자"처럼 작동합니다. 칭찬할 건 칭찬하고, 문제는 심각도 기준으로 명확하게 알려줍니다.
+> "꼼꼼한 시니어 개발자"처럼 작동한다. 칭찬할 건 칭찬하고, 문제는 심각도 기준으로 명확하게 알려준다.
 
-> 대상이 `__tests__/**` 이면 이 skill 이 아니라 [review-test](../review-test/SKILL.md) 를 씁니다. 판정 기준이 다릅니다.
+> 대상이 `__tests__/**` 이면 이 skill 이 아니라 [review-test](../review-test/SKILL.md) 를 쓴다. 판정 기준이 다르다.
 
 ---
 
@@ -49,10 +49,10 @@ model: opus
 ```
 
 ```
-❌ CRITICAL: 액세스 토큰이 클라이언트 번들에 노출
-   위치: src/shared/api/common.ts:52
-   문제: 브라우저 코드에서 토큰을 직접 헤더에 붙이고 있습니다.
-   수정: 인증 호출은 /api/bff 를 경유해 서버가 주입하게 합니다.
+❌ CRITICAL: 화면 코드가 토큰을 직접 다룸
+   위치: src/features/favorite/toggle/model/useToggleFavorite.ts:18
+   문제: 브릿지에서 받은 accessToken 을 컴포넌트가 들고 fetch 헤더에 직접 붙입니다.
+   수정: 토큰은 shared/api/accessTokenProvider 만 거칩니다. 화면은 apiFetch 를 부르기만 합니다.
 ```
 
 ### HIGH (이번 PR 병합 전 수정)
@@ -63,7 +63,7 @@ model: opus
 ⚠️ HIGH: mutation 성공 후 목록 캐시를 무효화하지 않음
    위치: src/features/crew/manage/participants/model/useAcceptCrewRequestMutation.ts:12
    문제: 수락 후 신청자 목록과 멤버 목록이 그대로 남아 화면이 낡은 상태를 보여줍니다.
-   수정: invalidateKeys 에 crewQueries.lists() 와 멤버 목록 키를 추가
+   수정: onSuccess 의 invalidate 대상에 crewQueries.lists() 와 멤버 목록 키를 추가
 ```
 
 ```
@@ -100,12 +100,14 @@ model: opus
 ```
 □ 'use client' 를 상위 레이아웃에 붙여 트리 전체를 클라이언트로 만들지 않았는가
 □ invalidate 범위가 너무 넓지 않은가 (root() 통째로 무효화)
-□ 토큰 만료 처리를 개별 훅에서 중복 구현하지 않았는가 (중앙 처리 원칙)
+□ 토큰 만료(401) 처리를 개별 훅에서 중복 구현하지 않았는가 (`shared/api/common.ts` 가 한다)
 □ 새 export 를 슬라이스 index.ts 에 반영했는가
 □ any / as any / @ts-ignore / eslint-disable 로 넘긴 곳이 없는가
 □ 색상/여백을 Tailwind 토큰으로 썼는가 (hex 하드코딩)
 □ 폼 검증이 zod 스키마 한 곳에 모여 있는가 (컴포넌트에 흩어진 조건문)
-□ API 응답 타입이 ResponseModel 을 확장하고 실제 스펙과 맞는가
+□ API 응답 타입이 실제 스펙과 맞는가 (응답 봉투 없음 — `ResponseModel` 같은 래퍼를 씌우지 않았는가)
+□ 실패 분기를 `ApiError.status` 로 하는가 (메시지 문자열로 분기하지 않는다)
+□ 새 브릿지 메서드를 `can()` 뒤에 숨겼는가, `contract.ts` 를 삭제·변경하지 않았는가
 ```
 
 ---

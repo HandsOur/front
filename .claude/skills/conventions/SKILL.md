@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: 프로젝트 코딩 컨벤션 참조 skill입니다. "우리 프로젝트 스타일이 뭐야?", "네이밍 규칙이 어떻게 돼?", "어떤 라이브러리 써?", "이 코드 어디에 둬야 해?" 라고 하면 이 파일을 참조합니다.
+description: 프로젝트 코딩 컨벤션 참조 skill이다. "우리 프로젝트 스타일이 뭐야?", "네이밍 규칙이 어떻게 돼?", "어떤 라이브러리 써?", "이 코드 어디에 둬야 해?" 라고 하면 이 파일을 참조한다.
 allowed-tools: Read
 model: sonnet
 ---
@@ -39,7 +39,7 @@ model: sonnet
 ### "이 코드 어디에 둬야 해?" — 레이어 판정
 
 ```
-1. 도메인 용어(크루/스쿼드/멤버)를 모르고도 성립하나?   → shared
+1. 도메인 용어(수어/카테고리/즐겨찾기)를 모르고도 성립하나? → shared
 2. 특정 도메인의 데이터 자체인가?                       → entities/{도메인}
 3. 사용자의 행위 하나인가?                              → features/{도메인}/{행위}
 4. 여러 행위를 묶은 재사용 UI 블록인가?                  → widgets/{Name}
@@ -54,7 +54,7 @@ model: sonnet
 pnpm --filter web exec eslint src   # 위반 확인
 ```
 
-위반 처방 → [context/fsd.md](../../context/fsd.md) §4
+위반 처방 → [context/fsd.md](../../context/fsd.md) §3
 
 ---
 

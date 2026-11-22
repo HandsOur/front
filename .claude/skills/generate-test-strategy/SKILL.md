@@ -28,7 +28,7 @@ description: Use when 무엇을 테스트할지 아직 못 정한 상태 — "�
 | --- | --- | --- |
 | 입력 → 출력이면 끝난다. DOM 도 서버도 필요 없다 | 순수 단위 | `__tests__/unit/` |
 | **화면에 그려져야** 재현된다 (렌더·이벤트·표시 여부) | 컴포넌트 | `__tests__/unit/` |
-| **서버 응답이 있어야** 재현된다 (목록·페이징·에러 봉투·invalidate) | 통합 | `__tests__/integration/` |
+| **서버 응답이 있어야** 재현된다 (목록·페이징·에러 응답·invalidate) | 통합 | `__tests__/integration/` |
 | **실제 브라우저 + 서버**가 있어야 재현된다 (라우팅, 로그인 세션, 여러 화면 이동) | E2E | `__tests__/e2e/` |
 
 - **컴포넌트 렌더가 곧 integration 이 아니다.** 이 저장소는 `environment: 'jsdom'` 이 전역이라
@@ -68,4 +68,4 @@ src/entities/crew/api/crew.queries.ts   (MSW 로 목록 페이징 검증)
 - 구현 세부사항(내부 상태, 내부 함수 호출)을 테스트 대상으로 제안하지 않는다
 - 스타일/색상 테스트를 제안하지 않는다
 - 제목이 두 층의 계약을 한 문장에 담는 케이스를 만들지 않는다
-  → [testing-anti-patterns AP14](../testing/testing-anti-patterns.md)
+  → [testing-anti-patterns AP14](../testing/references/testing-anti-patterns.md)

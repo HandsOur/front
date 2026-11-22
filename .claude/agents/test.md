@@ -1,6 +1,6 @@
 ---
 name: test-agent
-description: 테스트 전용 서브에이전트입니다. 테스트 작성 Task를 독립 컨텍스트에서 실행합니다. 메인 대화의 컨텍스트를 오염시키지 않고 테스트를 생성합니다.
+description: 테스트 전용 서브에이전트다. 테스트 작성 Task를 독립 컨텍스트에서 실행한다. 메인 대화의 컨텍스트를 오염시키지 않고 테스트를 생성한다.
 user-invocable: false
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
@@ -8,9 +8,9 @@ model: sonnet
 
 # Test Agent
 
-> 이 에이전트는 **테스트 전용** 독립 컨텍스트에서 실행됩니다.
-> 메인 대화에서 직접 호출하지 않습니다 — subagent-routing에 의해 자동 위임됩니다.
-> 현재 개발되는 건에 대해서만 테스트를 수행합니다.
+> 이 에이전트는 **테스트 전용** 독립 컨텍스트에서 실행된다.
+> 메인 대화에서 직접 호출하지 않는다 — subagent-routing에 의해 자동 위임된다.
+> 현재 개발되는 건에 대해서만 테스트를 수행한다.
 
 ---
 
@@ -22,10 +22,10 @@ model: sonnet
 
 0. **작업 전 필독 — 원문 3건을 Read 한다. 요약이나 기억으로 대체하지 않는다.**
    - `.claude/rules/testing.md` — 이 저장소의 경로·환경·도구·실행 명령
-     (`globals` 미설정 / jest-dom 매처 부재 / cleanup 비전역 / 전역 setup 이 이미 mock 하는 Next 모듈 5종 /
+     (`globals` 미설정 / jest-dom 매처 부재 / cleanup 비전역 / 전역 setup 이 이미 mock 하는 Next 모듈 2종 /
       MSW 핸들러 절대 경로 / 레퍼런스로 복사할 파일)
    - `.claude/skills/testing/SKILL.md` — 층 배치·모킹 경계·격리·자가검증 원칙
-   - `.claude/skills/testing/testing-anti-patterns.md` — AP1~AP15
+   - `.claude/skills/testing/references/testing-anti-patterns.md` — AP1~AP15
 1. 테스트 전략 확립 → [../skills/generate-test-strategy/SKILL.md](../skills/generate-test-strategy/SKILL.md)
 2. 테스트 대상 파일 읽기 (Read) — **FSD 레이어/슬라이스를 먼저 확인한다**
 3. 기존 테스트 패턴 파악 (Grep: `apps/web/__tests__/unit/**/*.test.{ts,tsx}`)
@@ -37,18 +37,14 @@ model: sonnet
 8. 실패 시 수정 반복 (Edit)
 9. 타입 체크 (Bash: `pnpm --filter web exec tsc --noEmit`) — 테스트 파일 포함
 10. 린트 (Bash: `pnpm --filter web exec eslint <대상 파일>`) — 미사용 import / AP13 위반을 여기서 잡는다
-    - `pnpm --filter web lint` 는 `eslint . --fix` 라 **파일을 수정한다.** 검증에는 `exec eslint` 를 쓴다
 11. 결과 + 선정 근거 요약 반환
 
-**E2E(`pnpm --filter web test:e2e`)는 E2E 시나리오를 명시적으로 요청받았을 때만 실행한다.**
-`playwright.config.ts` 의 `webServer.command` 는 `pnpm dev` 이고 `reuseExistingServer` 가 켜져 있다.
+E2E 를 요청받으면 쓰기 전에 Playwright 설정이 있는지 확인하고, 없으면 보고한다 — 설정을 임의로 만들지 않는다.
 단위/통합 작업에서는 돌리지 않는다.
 
 **7번에서 전체 스위트를 도는 이유:** 공용 하네스(`__tests__/vitest.setup.tsx`, `__tests__/setup/**`)나
 공통 컴포넌트를 건드리면 무관한 테스트가 깨진다. 대상 파일만 돌리면 초록불인데 다른 파일이 깨져 있는
 상태로 완료 보고하게 된다.
-
-> **패키지 매니저는 pnpm 이다.** `yarn` / `npm` 명령은 이 저장소에서 동작하지 않는다.
 
 ---
 
@@ -63,7 +59,7 @@ apps/web/src/**/*.{test,spec}.{ts,tsx}                     ← 허용되지만 �
 ```
 
 - **소스 옆 병치(colocate)는 하지 않는다.** 기존 68개 테스트가 전부 `__tests__/` 아래에 있다
-- `__tests__/e2e/**` 는 vitest `exclude` — Playwright 전용(`*.spec.ts`)
+- `__tests__/e2e/**` 는 vitest `exclude` — Playwright 자리(`*.spec.ts`)
 - 경로는 소스의 **FSD 좌표를 미러링**한다
 
 ```
@@ -78,26 +74,6 @@ apps/web/__tests__/unit/shared/lib/hooks/useExtractNumberHandler.test.ts
 ```
 
 MSW 를 쓰는 훅/쿼리 통합테스트는 `__tests__/integration/hooks/{도메인}/` 에 둔다.
-
----
-
-## 이 저장소의 테스트 환경 (모르면 반드시 한 번 깨진다)
-
-- **`globals` 미설정** → `describe / it / expect / vi` 를 **`vitest` 에서 import 해야 한다**
-- **jest-dom 매처를 쓸 수 없다** → `@testing-library/jest-dom` 이 설치돼 있지만
-  `__tests__/vitest.setup.tsx` 가 import 하지 않아 등록되지 않는다.
-  `toBeInTheDocument()` / `toBeDisabled()` 금지. `expect(el).toBeDefined()`,
-  `expect(el).not.toBeNull()`, `expect((btn as HTMLButtonElement).disabled).toBe(true)` 로 단언한다
-- **cleanup 이 전역이 아니다** → 컴포넌트를 렌더하는 파일은 `afterEach(() => cleanup())` 을 **직접 쓴다**
-- **전역 setup 이 이미 mock 하는 것** — `next/image`, `next/navigation`, `next-view-transitions`,
-  `next-auth/react`, `next/server`. **중복 mock 하지 않는다.** 다른 값이 필요할 때만 그 파일에서 덮는다
-- **MSW 는 node 전용** — `server.listen({ onUnhandledRequest: 'warn' })` / `resetHandlers()` / `close()` 가
-  전역 setup 에 있다. 브라우저 worker 는 없다
-- **핸들러 URL 은 절대 경로** — 인증 호출 base 는 `http://localhost/api/bff`
-- **응답 봉투는 `{ success, status, data }`**, 실패는 `{ error: { code, message } }`.
-  백엔드가 대부분 HTTP 200 을 주므로 토큰 만료는 `error.code === 'T003'` 으로 표현한다
-
-상세 → [../context/testing-msw.md](../context/testing-msw.md)
 
 ---
 
@@ -119,8 +95,6 @@ MSW 를 쓰는 훅/쿼리 통합테스트는 `__tests__/integration/hooks/{도�
 
 ## 코드 품질 규칙
 
-- **타입/린트 우회 금지** — `any`, `as any`, `@ts-ignore`, `eslint-disable` 로 통과시키지 않는다. **테스트 코드도 동일하다.**
-  - 런타임에 null 이 오는 fixture 는 `Partial<Record<keyof T, unknown>>` 로 타이핑하고 `as unknown as <대상타입>` 으로 **한 번만** 단언한다.
 - **Mock 타입 일치** — `vi.mocked(...).mockReturnValue({...})` 의 인자 타입이 실제 훅/모듈 반환 타입과 일치해야 한다
 - **Mock 우선순위** — MSW(권장) → spyOn → vi.mock(최후). vi.mock 을 골랐다면 이유를 리포트에 남긴다
   - 공통 핸들러는 `__tests__/setup/msw/handlers/{도메인}.handlers.ts` 에 **성공 응답만** 둔다
@@ -192,6 +166,6 @@ MSW 를 쓰는 훅/쿼리 통합테스트는 `__tests__/integration/hooks/{도�
 ## 참조 Skill
 
 - 상세 패턴 → [../skills/testing/SKILL.md](../skills/testing/SKILL.md)
-- 안티패턴 → [../skills/testing/testing-anti-patterns.md](../skills/testing/testing-anti-patterns.md)
+- 안티패턴 → [../skills/testing/references/testing-anti-patterns.md](../skills/testing/references/testing-anti-patterns.md)
 - MSW → [../skills/msw-mock/SKILL.md](../skills/msw-mock/SKILL.md)
-- 환경 사실관계 → [../context/testing-msw.md](../context/testing-msw.md)
+- 환경 사실관계 → [../rules/testing.md](../rules/testing.md)

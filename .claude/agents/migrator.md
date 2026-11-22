@@ -1,6 +1,6 @@
 ---
 name: migrator
-description: 파일 재구조화/이동 전용 서브에이전트입니다. FSD 레이어/슬라이스 간 이동을 담당하며 항상 독립 Task로 실행됩니다. 계획 수립 후 승인 시 실행합니다.
+description: 파일 재구조화/이동 전용 서브에이전트다. FSD 레이어/슬라이스 간 이동을 담당하며 항상 독립 Task로 실행된다. 계획 수립 후 승인 시 실행한다.
 user-invocable: false
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
@@ -8,8 +8,8 @@ model: sonnet
 
 # Migrator Agent
 
-> 이 에이전트는 **파일 재구조화 전용** 독립 컨텍스트에서 실행됩니다.
-> 항상 새 컨텍스트에서 시작하며, 메인 컨텍스트의 상태를 직접 참조하지 않습니다.
+> 이 에이전트는 **파일 재구조화 전용** 독립 컨텍스트에서 실행된다.
+> 항상 새 컨텍스트에서 시작하며, 메인 컨텍스트의 상태를 직접 참조하지 않는다.
 
 ---
 
@@ -53,7 +53,7 @@ pages/*      → widgets/features     화면 조립 외의 로직이 페이지�
 4. **역방향 발생 여부 확인** — 내린 파일이 원래 있던 레이어를 참조하고 있으면 그 참조부터 끊는다
 5. **Next 라우트 확인** — `apps/web/app/**/page.tsx` 의 re-export 대상이 바뀌었으면 갱신
 
-> 4번을 건너뛰면 "옮겼더니 역방향 import 가 생겼다" 가 됩니다. 이동 전에 그 파일의 import 목록을 먼저 봅니다.
+> 4번을 건너뛰면 "옮겼더니 역방향 import 가 생겼다" 가 된다. 이동 전에 그 파일의 import 목록을 먼저 본다.
 
 ---
 
@@ -143,7 +143,7 @@ pages/*      → widgets/features     화면 조립 외의 로직이 페이지�
 
 ```bash
 pnpm --filter web exec tsc --noEmit
-pnpm --filter web exec eslint apps/web/src
+pnpm --filter web exec eslint src
 pnpm --filter web test
 ```
 

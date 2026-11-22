@@ -23,4 +23,5 @@ const WebView = React.forwardRef((props, ref) => {
   return React.createElement(View, props);
 });
 
-module.exports = { WebView, default: WebView };
+// `__esModule` 이 없으면 babel 이 `import WebView from …` 를 이 객체 전체로 풀어, 렌더할 때 "got: object" 로 죽는다.
+module.exports = { __esModule: true, WebView, default: WebView };

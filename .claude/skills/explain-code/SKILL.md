@@ -1,15 +1,15 @@
 ---
 name: explain-code
-description: 코드 설명 skill입니다. "이 코드 설명해줘", "이 함수 이해가 안 가", "왜 이렇게 짰어?" 라고 하면 이 skill이 활성화됩니다. 다이어그램과 유추를 사용해 설명합니다.
+description: 코드 설명 skill이다. "이 코드 설명해줘", "이 함수 이해가 안 가", "왜 이렇게 짰어?" 라고 하면 이 skill이 활성화된다. 다이어그램과 유추를 사용해 설명한다.
 allowed-tools: Read, Grep
 model: sonnet
 ---
 
 # Explain Code Skill — 코드 설명 가이드
 
-> 이 skill은 마치 "좋은 선생님"처럼 작동합니다.
-> 처음엔 비유와 큰 그림으로, 그 다음엔 상세 코드로 설명합니다.
-> 모르는 사람도, 이미 아는 사람도 "아!" 하게 만드는 것이 목표입니다.
+> 이 skill은 마치 "좋은 선생님"처럼 작동한다.
+> 처음엔 비유와 큰 그림으로, 그 다음엔 상세 코드로 설명한다.
+> 모르는 사람도, 이미 아는 사람도 "아!" 하게 만드는 것이 목표다.
 
 ---
 
@@ -35,7 +35,7 @@ model: sonnet
 
 ### 유추 예시들
 
-> 복잡한 것을 설명할 때는 여러 유추를 사용하세요:
+> 복잡한 것을 설명할 때는 여러 유추를 사용한다:
 
 - **미들웨어** = 공항 보안 검사대 (들어오는 모든 요청을 검사)
 - **옵저버 패턴** = 유튜브 구독 (채널이 업로드하면 구독자에게 알림)
@@ -49,20 +49,20 @@ model: sonnet
 
 ```mermaid
 sequenceDiagram
-    participant UI as features/crew/detail (UI)
-    participant Q as crewQueries (쿼리 팩토리)
-    participant F as crewDetailGetFetch
-    participant BFF as /api/bff
+    participant UI as 화면 (UI)
+    participant Q as 쿼리 팩토리
+    participant F as {name}Fetch
+    participant C as shared/api/common.ts
     participant API as 백엔드
 
-    UI->>Q: useQuery(crewQueries.detail({ crewId }))
+    UI->>Q: useQuery(queries.detail({ id }))
     Q->>F: queryFn 실행
-    F->>BFF: GET /crews/:id
-    BFF->>API: + Authorization 헤더 주입
-    API-->>BFF: 200 { success, data }
-    BFF-->>F: 그대로 전달
-    F-->>Q: ApiResponse
-    Q-->>UI: data (error 있으면 QueryError throw)
+    F->>C: apiFetch.get('/…')
+    C->>API: fetch + Authorization (토큰이 있으면)
+    API-->>C: 200 본문 / 4xx·5xx
+    C-->>F: 본문 그대로 / ApiError throw
+    F-->>Q: 데이터
+    Q-->>UI: data (실패면 error.status 로 분기)
 ```
 
 ```mermaid
@@ -89,7 +89,7 @@ flowchart TD
 
 - 비즈니스 로직 패턴 → [business-logic](../business-logic/SKILL.md)
 - 레이어 구조 → [context/fsd.md](../../context/fsd.md)
-- 데이터 흐름 / 인증 / BFF → [context/architecture.md](../../context/architecture.md)
+- 데이터 흐름 / 인증 / 임베드 → [context/architecture.md](../../context/architecture.md)
 - 아키텍처 설명은 → model: opus 권장
 
 > 설명할 때 그 코드의 **FSD 좌표(레이어/슬라이스/세그먼트)를 먼저 짚어준다.**

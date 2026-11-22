@@ -1,13 +1,13 @@
 ---
 name: testing
-description: 프론트엔드 테스트 코드 생성 skill입니다. "테스트 짜줘", "단위 테스트 작성해줘", "E2E 시나리오 만들어줘", "통합 테스트 작성해줘" 같은 테스트 작성 요청이 오면 이 skill이 자동으로 활성화 된다.
+description: 프론트엔드 테스트 코드 생성 skill이다. "테스트 짜줘", "단위 테스트 작성해줘", "E2E 시나리오 만들어줘", "통합 테스트 작성해줘" 같은 테스트 작성 요청이 오면 이 skill이 자동으로 활성화 된다.
 allowed-tools: Read, Grep, Agent
 model: sonnet
 ---
 
 # Testing Skill — 프론트엔드 테스트 작성
 
-- Vitest(단위/컴포넌트/통합) + Playwright(E2E) 두 트랙을 지원한다.
+- Vitest(단위/컴포넌트/통합)가 지금 도는 유일한 트랙이다.
 - `시나리오 작가` 처럼 정상 흐름, 예외 흐름, 경계값을 먼저 설계하고 코드를 작성한다.
 
 ## 최중요 철학
@@ -38,8 +38,8 @@ model: sonnet
 
 작업을 시작하기 전에 `rules/testing.md` 를 **실제로 Read 한다.** 요약이나 기억으로 대체하지 않는다.
 거기 적힌 것 중 모르고 들어가면 반드시 한 번 깨지는 것 — `globals` 미설정,
-jest-dom 매처 부재, cleanup 비전역, 전역 setup 이 이미 mock 하는 Next 모듈 5종,
-MSW 핸들러의 절대 경로.
+jest-dom 매처 부재, cleanup 비전역, 전역 setup 이 이미 mock 하는 Next 모듈 2종,
+MSW 핸들러의 절대 경로, 응답 봉투가 없다는 것(실패는 HTTP 상태코드).
 
 ---
 
@@ -78,8 +78,8 @@ MSW 핸들러의 절대 경로.
 | 2 | **spyOn** | 실제 구현을 유지한 채 호출만 관찰/부분 대체할 때 |
 | 3 | **vi.mock** (최후) | 위 둘로 불가능할 때만. 모듈 전체를 갈아끼우므로 side effect 가 함께 사라진다 |
 
-> 3순위를 선택했다면 그 이유를 리포트에 남긴다.
-> `vi.mock` 이 3개 이상 필요하면 테스트가 아니라 **원본 코드의 결합도**를 의심하고 보고한다.
+> `vi.mock` 이 발생한다면 테스트가 아니라 **원본 코드의 결합도**를 의심하고 보고한다.
+> 최종적으로 3순위를 선택했다면 그 이유를 리포트에 남긴다.
 
 #### `vi.mock` 판정 순서
 
@@ -225,6 +225,9 @@ expect(result.current.data?.id).toBe(1);
 
 ## 통합테스트 ✅ — 계약을 검증한다
 
+> 아래 코드는 onsquad 의 것이다(크루 도메인 · `/api/bff` · 응답 타입). **형태만** 본다.
+> 이 저장소의 base 는 `http://localhost/api` 이고 응답 봉투가 없다 → [rules/testing.md](../../rules/testing.md)
+
 ```ts
 it('검색어가 없으면 첫 요청 page가 2이다', async () => {
   let requestedPage: string | null = null;
@@ -249,10 +252,11 @@ MSW 작성 규칙 상세 → [msw-mock](../msw-mock/SKILL.md)
 
 ## E2E 테스트 — Playwright
 
+> 아래는 E2E 를 붙일 때의 원칙이다. 설정값(`baseURL` · 프로젝트 구성)은 **그때 정한다.**
+
 - 민감하고 복잡한 플로우에만 작성한다. 판단이 모호하면 **사용자에게 물어본다.**
-- `baseURL: http://localhost:3000` 이 설정돼 있으므로 **경로만** 넘긴다 (`page.goto('/login')`).
-- 프로젝트 3개: `setup`(로그인 → `__tests__/fixtures/user.json`) → `chromium`(로그인 상태) / `chromium-no-auth`.
-  로그인이 필요 없는 시나리오는 `chromium-no-auth` 로 돌린다.
+- `baseURL` 을 설정하고 **경로만** 넘긴다 (`page.goto('/design-system')`).
+- 로그인이 필요한 시나리오와 아닌 시나리오는 프로젝트를 나눈다 — 안 나누면 로그인 setup 의존 때문에 전부 느려진다.
 - 셀렉터도 **role 우선**, 불가피할 때 placeholder / testid 순.
 - `test.step()` 으로 Given/When/Then 을 나눈다 (기존 스펙 스타일).
 
@@ -277,7 +281,6 @@ test.describe('Appbar 플로우', () => {
 ```
 
 > E2E 는 **실제 백엔드**를 본다. MSW 는 적용되지 않는다.
-> `playwright.config.ts` 의 `webServer.command` 는 `pnpm dev` 이고 `reuseExistingServer` 가 켜져 있다.
 
 ### data-testid 규칙
 
@@ -290,7 +293,7 @@ test.describe('Appbar 플로우', () => {
 
 위임 프롬프트에 다음을 **반드시 포함**한다.
 
-- [testing-anti-patterns.md](./testing-anti-patterns.md) 를 먼저 읽고 15개 anti-pattern 을 숙지할 것
+- [testing-anti-patterns.md](./references/testing-anti-patterns.md) 를 먼저 읽고 15개 anti-pattern 을 숙지할 것
   - (1) mock 의 동작 자체를 단언하지 않는다
   - (4) mock 데이터는 실제 타입 구조를 완전 미러링한다
   - **(13) 통과시키려고 기대값을 고치거나 `it.skip` 하지 않는다**
@@ -359,6 +362,6 @@ pnpm --filter web exec tsc --noEmit
 - 테스트 케이스 선정 → [generate-test-strategy](../generate-test-strategy/SKILL.md)
 - MSW / 통합테스트 → [msw-mock](../msw-mock/SKILL.md)
 - **저장소 규칙(경로·환경·명령) → [rules/testing.md](../../rules/testing.md)**
-- MSW 환경 사실관계 → [context/testing-msw.md](../../context/testing-msw.md)
-- 안티패턴 → [testing-anti-patterns.md](./testing-anti-patterns.md)
+- 데이터 흐름 / 인증 → [context/architecture.md](../../context/architecture.md)
+- 안티패턴 → [testing-anti-patterns.md](./references/testing-anti-patterns.md)
 - 컴포넌트 패턴 → [component-gen](../component-gen/SKILL.md)

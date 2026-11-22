@@ -1,6 +1,6 @@
 ---
 name: run-emulator
-description: 에뮬레이터/시뮬레이터 기동 skill입니다. "에뮬레이터 띄워줘", "시뮬레이터 켜줘", "안드로이드에서 봐줘", "iOS로 실측하자", "앱 띄워줘" 라고 하면 이 skill이 활성화됩니다. 플랫폼과 기종을 먼저 물어보고 띄웁니다.
+description: 에뮬레이터/시뮬레이터 기동 skill이다. "에뮬레이터 띄워줘", "시뮬레이터 켜줘", "안드로이드에서 봐줘", "iOS로 실측하자", "앱 띄워줘" 라고 하면 이 skill이 활성화된다. 플랫폼과 기종을 먼저 물어보고 띄운다.
 allowed-tools: Read, Bash, AskUserQuestion
 model: sonnet
 ---
@@ -19,7 +19,7 @@ safe-area·화면비·폰트 스케일이 달라져서 실측 결과가 달라�
 2. 플랫폼을 묻는다                    → Android / iOS / 둘 다
 3. 기종을 묻는다                      → 설치된 것 중 최신 3개를 객관식으로
 4. 띄우고 준비될 때까지 기다린다
-5. 부수 서비스를 잇는다               → Metro · adb reverse
+5. 부수 서비스를 잇는다               → 웹 개발 서버 · Metro · adb reverse
 ```
 
 ---
@@ -148,10 +148,19 @@ done
 
 ## 4단계 — 부수 서비스
 
+> **탭 화면은 네이티브라 Metro 만 있으면 뜬다.** 웹 개발 서버는 웹뷰 페이지를 볼 때만 필요하다.
+> 웹뷰는 개발 빌드에서 `http://localhost:3000` 을 연다 (`apps/mobile/src/shared/config/env.ts`).
+
+### 웹 개발 서버 (Next)
+
+```bash
+lsof -ti:3000 -sTCP:LISTEN >/dev/null || (pnpm --filter web dev &)
+```
+
 ### Metro
 
 ```bash
-lsof -ti:8081 -sTCP:LISTEN >/dev/null || (cd apps/mobile && npx react-native start &)
+lsof -ti:8081 -sTCP:LISTEN >/dev/null || (pnpm --filter @hands-our/mobile dev &)
 ```
 
 **Metro 가 어느 트리를 물고 있는지 반드시 확인한다.** 워크트리에서 돌고 있으면
@@ -166,7 +175,7 @@ lsof -a -p "$PID" -d cwd | tail -1
 
 ```bash
 adb reverse tcp:8081 tcp:8081   # Metro
-adb reverse tcp:8080 tcp:8080   # 백엔드
+adb reverse tcp:3000 tcp:3000   # 웹 개발 서버 — 안 하면 에뮬레이터의 localhost 는 에뮬레이터 자신이라 웹뷰가 못 연다
 ```
 
 ---
@@ -191,7 +200,7 @@ adb reverse tcp:8080 tcp:8080   # 백엔드
 
 ## 실측까지 가려면
 
-백엔드까지 필요하면 4종을 순서대로 세운다.
+웹 서버까지 포함해 순서대로 세운다.
 → [references/full-stack.md](./references/full-stack.md)
 
 ## 자동 조작 요령

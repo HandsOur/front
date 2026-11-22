@@ -1,29 +1,29 @@
 ---
 name: component-gen
-description: UI 컴포넌트 생성 skill입니다. "컴포넌트 만들어줘", "버튼 만들어줘", "로그인 폼 만들어줘", "모달/바텀시트 만들어줘" 라고 하면 이 skill이 활성화됩니다. 모든 컴포넌트의 베이스는 shadcn/ui 의 컴포넌트입니다.
+description: UI 컴포넌트 생성 skill이다. "컴포넌트 만들어줘", "버튼 만들어줘", "로그인 폼 만들어줘", "모달/바텀시트 만들어줘" 라고 하면 이 skill이 활성화된다. 모든 컴포넌트의 베이스는 shadcn/ui 의 컴포넌트다.
 allowed-tools: Read, Grep, Write
 model: sonnet
 ---
 
 # Component Generation Skill — UI 컴포넌트 생성
 
-> 이 skill은 "레고 블록 설계자"처럼 작동합니다.
-> **가장 먼저 답할 질문은 "이 컴포넌트가 어느 FSD 레이어에 속하는가" 입니다.**
-> 레이어를 정하지 않고 파일부터 만들면 나중에 통째로 옮겨야 합니다.
+> 이 skill은 "레고 블록 설계자"처럼 작동한다.
+> **가장 먼저 답할 질문은 "이 컴포넌트가 어느 FSD 레이어에 속하는가" 이다.**
+> 레이어를 정하지 않고 파일부터 만들면 나중에 통째로 옮겨야 한다.
 
 ---
 
 ## 0. 레이어 판정 (파일 만들기 전에)
 
 ```
-1. 도메인 용어(크루/스쿼드/멤버/알림)를 모르고도 성립하나?  → shared/ui/{Name}/
+1. 도메인 용어(수어/카테고리/즐겨찾기)를 모르고도 성립하나? → shared/ui/{Name}/
 2. 특정 도메인의 데이터를 그대로 보여주는가? (카드, 뱃지)   → entities/{도메인}/ui/
 3. 사용자의 행위 하나를 수행하는가? (신청, 수락, 작성)      → features/{도메인}/{행위}/ui/
 4. 여러 행위를 묶은 재사용 블록인가?                       → widgets/{Name}/
 5. 화면 하나를 조립하는가?                                → pages/{경로}/ui/
 ```
 
-**의심되면 아래로 내립니다.** 위로 올리는 리팩토링은 쉽고, 아래 레이어가 위를 알게 되면 얽힙니다.
+**의심되면 아래로 내린다.** 위로 올리는 리팩토링은 쉽고, 아래 레이어가 위를 알게 되면 얽힌다.
 상세 → [context/fsd.md](../../context/fsd.md)
 
 ---
@@ -45,14 +45,14 @@ apps/web/src/
   pages/{경로}/ui/{Name}Page.tsx + index.ts
 ```
 
-- `shared/ui/ui/` 는 shadcn CLI 산출물입니다. 커스터마이즈가 필요하면 **옆에 래퍼를 새로 만듭니다.**
-- 슬라이스 밖에서 쓸 컴포넌트는 그 슬라이스의 `index.ts` 에 반드시 노출합니다.
+- `shared/ui/ui/` 는 shadcn CLI 산출물이다. 커스터마이즈가 필요하면 **옆에 래퍼를 새로 만든다.**
+- 슬라이스 밖에서 쓸 컴포넌트는 그 슬라이스의 `index.ts` 에 반드시 노출한다.
 
 ---
 
 ## 2. 패턴 — shared 래퍼 컴포넌트
 
-shadcn 원본을 감싸 프로젝트 기본값을 고정합니다.
+shadcn 원본을 감싸 프로젝트 기본값을 고정한다.
 
 ```tsx
 // src/shared/ui/Button/Button.tsx
@@ -72,7 +72,7 @@ const Button = ({ children, isLoading = false, className, ...props }: CustomButt
       disabled={isLoading}
       variant="default"
       size="default"
-      className={cn('disabled:cursor-not-allowed disabled:bg-grayscale300 disabled:text-grayscale600', className)}
+      className={cn('disabled:cursor-not-allowed disabled:bg-grayscale-300 disabled:text-grayscale-600', className)}
       {...props}
     >
       {isLoading ? <Loader2 className="animate-spin" /> : children}
@@ -89,16 +89,16 @@ export { Button } from './Button';
 ```
 
 체크:
-- shadcn props 를 그대로 확장(`extends ButtonProps`)하고, 필요한 것만 더합니다
-- 클래스 병합은 항상 `cn()` 으로 — 호출부가 `className` 으로 덮을 수 있어야 합니다
-- 도메인 용어가 들어가면 그 순간 shared 가 아닙니다
+- shadcn props 를 그대로 확장(`extends ButtonProps`)하고, 필요한 것만 더한다
+- 클래스 병합은 항상 `cn()` 으로 — 호출부가 `className` 으로 덮을 수 있어야 한다
+- 도메인 용어가 들어가면 그 순간 shared 가 아니다
 
 ---
 
 ## 3. 패턴 — 오버레이 (모달 / 알럿)
 
-`overlay-kit` 으로 열고, `shared/ui/Alert` 를 씁니다. **닫기는 반드시 `closeWithAnimation`** 을 거칩니다
-(즉시 unmount 하면 닫힘 애니메이션이 잘립니다).
+`overlay-kit` 으로 열고, `shared/ui/Alert` 를 쓴다. **닫기는 반드시 `closeWithAnimation`** 을 거친다
+(즉시 unmount 하면 닫힘 애니메이션이 잘린다).
 
 ### 호출부
 
@@ -144,7 +144,7 @@ const handleDelete = () => {
 
 ### 값을 돌려받아야 할 때
 
-`overlay.openAsync<T>` 를 쓰고 `close(value)` 로 값을 넘깁니다.
+`overlay.openAsync<T>` 를 쓰고 `close(value)` 로 값을 넘긴다.
 
 ```tsx
 const confirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) => (
@@ -156,14 +156,14 @@ const confirmed = await overlay.openAsync<boolean>(({ isOpen, close, unmount }) 
 
 ### OverlayProps 타입
 
-`shared/types/overlay.ts` 의 `OverlayProps`(`isOpen` / `close` / `unmount`)를 확장합니다.
-직접 `isOpen: boolean` 같은 props 를 새로 정의하지 않습니다.
+`shared/types/overlay.ts` 의 `OverlayProps`(`isOpen` / `close` / `unmount`)를 확장한다.
+직접 `isOpen: boolean` 같은 props 를 새로 정의하지 않는다.
 
 ---
 
 ## 4. 패턴 — 바텀시트
 
-`shared/ui/BottomSheet` (vaul `Drawer` 기반)를 씁니다.
+`shared/ui/BottomSheet` (vaul `Drawer` 기반)를 쓴다.
 
 ```tsx
 import { BottomSheet } from '@/shared/ui/BottomSheet';
@@ -173,15 +173,15 @@ import { BottomSheet } from '@/shared/ui/BottomSheet';
 </BottomSheet>;
 ```
 
-- 앱 컬럼 폭 안에 갇히도록 `#app-portal-root` 로 포탈됩니다. 별도 컨테이너를 지정하지 마세요.
-- 오버레이로 띄울 때는 §3 과 동일하게 `overlay.open` + `closeWithAnimation` 을 씁니다.
+- 앱 컬럼 폭 안에 갇히도록 `#app-portal-root` 로 포탈된다. 별도 컨테이너를 지정하지 않는다.
+- 오버레이로 띄울 때는 §3 과 동일하게 `overlay.open` + `closeWithAnimation` 을 쓴다.
 
 ---
 
 ## 5. 패턴 — 폼
 
-`FormProvider` + `useFormContext` 조합입니다. **`formMethod` 를 props 로 내리지 않습니다.**
-필드 컴포넌트(`shared/ui/Input` 등)가 `useFormContext` 로 직접 꺼내 씁니다.
+`FormProvider` + `useFormContext` 조합이다. **`formMethod` 를 props 로 내리지 않는다.**
+필드 컴포넌트(`shared/ui/Input` 등)가 `useFormContext` 로 직접 꺼내 쓴다.
 
 ```tsx
 'use client';
@@ -223,7 +223,7 @@ export default LoginForm;
 ```
 
 ```ts
-// validator.ts — zod (2026-08-16 에 yup 에서 전환)
+// validator.ts — zod. (onsquad 의 예시)
 import { z } from 'zod';
 
 import { LOGIN_REGEXP } from '@/shared/config/regexp';
@@ -241,15 +241,15 @@ export const loginSchema = z.object({
 >
 > 상세 → [rules/conventions.md](../../rules/conventions.md) 의 "zod 로 쓸 때 밟기 쉬운 것" 표
 
-- Add / Edit 양쪽에서 쓰는 필드 묶음은 **공통 Form 으로 분리**하고 `AddForm` / `EditForm` 이 조합합니다.
+- Add / Edit 양쪽에서 쓰는 필드 묶음은 **공통 Form 으로 분리**하고 `AddForm` / `EditForm` 이 조합한다.
   참고: `features/crew/form/ui/CrewForm.tsx` ← `new/ui/AddForm.tsx`, `edit/ui/EditForm.tsx`
-- 스키마 파일명은 `{대상}Schema.ts` 또는 `validator.ts` (둘 다 기존에 있음). 슬라이스 안에서 통일합니다.
+- 스키마 파일명은 `{대상}Schema.ts` 또는 `validator.ts` (둘 다 기존에 있음). 슬라이스 안에서 통일한다.
 
 ---
 
 ## 6. 패턴 — 목록 / 무한스크롤
 
-`react-intersection-observer` + `useInfiniteQuery` + 쿼리 팩토리 조합을 씁니다.
+`react-intersection-observer` + `useInfiniteQuery` + 쿼리 팩토리 조합을 쓴다.
 
 ```tsx
 const { data, fetchNextPage, hasNextPage } = useInfiniteQuery(crewQueries.infiniteList({ crewName }));
@@ -260,16 +260,16 @@ useEffect(() => {
 }, [inView, hasNextPage, fetchNextPage]);
 ```
 
-- 목록 자체는 `widgets/` 또는 `features/`, 카드 한 장은 `entities/{도메인}/ui/` 로 나눕니다.
-- 페이지 파라미터 규칙은 쿼리 팩토리가 소유합니다. 컴포넌트에서 page 계산을 하지 않습니다.
+- 목록 자체는 `widgets/` 또는 `features/`, 카드 한 장은 `entities/{도메인}/ui/` 로 나눈다.
+- 페이지 파라미터 규칙은 쿼리 팩토리가 소유한다. 컴포넌트에서 page 계산을 하지 않는다.
 
 ---
 
 ## 7. 서버 컴포넌트 / 클라이언트 컴포넌트
 
-- 기본은 서버 컴포넌트입니다. 훅·이벤트 핸들러·브라우저 API 를 쓰는 **잎에만** `'use client'`.
-- `'use client'` 를 상위 레이아웃에 붙여 트리 전체를 클라이언트로 만들지 마세요.
-- 오버레이·폼·무한스크롤 컴포넌트는 사실상 항상 클라이언트입니다.
+- 기본은 서버 컴포넌트다. 훅·이벤트 핸들러·브라우저 API 를 쓰는 **잎에만** `'use client'`.
+- `'use client'` 를 상위 레이아웃에 붙여 트리 전체를 클라이언트로 만들지 않는다.
+- 오버레이·폼·무한스크롤 컴포넌트는 사실상 항상 클라이언트다.
 
 ---
 
@@ -284,7 +284,7 @@ useEffect(() => {
 - [ ] 슬라이스 밖에서 쓰면 `index.ts` 에 노출했는가?
 - [ ] 컴포넌트 중첩이 2 depth 를 넘지 않는가? (넘으면 쪼갤 지점이다)
 - [ ] role/label/placeholder 로 못 잡는 요소에만 `data-testid` (kebab-case) — **왜 필요한지 사유 주석 필수**
-- [ ] 문구는 한국어 리터럴 (i18n 없음)
+- [ ] 문구는 한국어 리터럴
 
 ---
 

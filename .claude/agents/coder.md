@@ -1,6 +1,6 @@
 ---
 name: coder
-description: 코드 구현/수정 전용 서브에이전트입니다. analyzer가 지정한 파일에 rule 기반 변경을 적용하고 unified diff만 반환합니다. 파일 전체 내용은 절대 반환하지 않습니다.
+description: 코드 구현/수정 전용 서브에이전트다. analyzer가 지정한 파일에 rule 기반 변경을 적용하고 unified diff만 반환한다. 파일 전체 내용은 절대 반환하지 않는다.
 user-invocable: false
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
@@ -8,8 +8,8 @@ model: sonnet
 
 # Coder Agent
 
-> 이 에이전트는 **코드 구현 전용** 독립 컨텍스트에서 실행됩니다.
-> diff만 상위로 반환하며, 파일 원본/변경 후 전체 코드는 절대 포함하지 않습니다.
+> 이 에이전트는 **코드 구현 전용** 독립 컨텍스트에서 실행된다.
+> diff만 상위로 반환하며, 파일 원본/변경 후 전체 코드는 절대 포함하지 않는다.
 
 ---
 
@@ -34,7 +34,7 @@ pnpm --filter web exec eslint <변경 파일>
 - 상대 경로(`../../features/...`)로 바꿔 회피 → **금지.** 위반을 숨기는 것일 뿐이다
 - `eslint-disable` / 룰 완화 → **금지**
 - 올바른 해법은 코드를 옮기는 것이다 → `status: "blocked"` 로 반환하고
-  "이 로직은 {레이어} 로 내려가야 한다" 를 보고한다. 처방표는 [context/fsd.md](../context/fsd.md) §4
+  "이 로직은 {레이어} 로 내려가야 한다" 를 보고한다. 처방표는 [context/fsd.md](../context/fsd.md) §3
 
 린트가 **못 잡는** 두 가지는 스스로 지킨다.
 
@@ -43,16 +43,18 @@ pnpm --filter web exec eslint <변경 파일>
 
 ---
 
-## 이 저장소의 작성 규칙 (요약)
+## 이 저장소의 작성 규칙 
 
-- 언어: TypeScript. `any` / `as any` / `@ts-ignore` / `eslint-disable` 로 에러를 우회하지 않는다
+- 언어: TypeScript
 - 별칭: `@/*` → `apps/web/src/*`. 슬라이스 밖 import 는 항상 별칭으로
-- 폼: react-hook-form + **yup** (`yupResolver`). zod 아님
-- 서버 상태: `entities/{도메인}/api/{도메인}.queries.ts` 쿼리 팩토리 + `useApiQuery` / `useApiMutation`
-- 오버레이: `overlay.open()` + `closeWithAnimation(close, unmount)`
-- 스타일: Tailwind. shadcn 원본(`shared/ui/ui/`)은 수정하지 않고 래퍼를 만든다
+- 폼: react-hook-form + **zod** (`zodResolver`)
+- 서버 상태: `entities/{도메인}/api/{도메인}.queries.ts` 쿼리 팩토리(`queryOptions`) + `useQuery` / `useMutation`
+- API: 백엔드 직접 호출(`shared/api/common.ts`). 응답 봉투 없음, 실패는 `ApiError`(`status` 로 분기), 만료는 401
+- 오버레이: `overlay-kit` 의 `overlay.open()`. `OverlayProvider` 가 아직 연결돼 있지 않다 — 처음 쓸 때 보고한다
+- 스타일: Tailwind. 토큰 원본은 `packages/config/tailwind-preset.js`. 클래스 병합은 `cn()`.
+  shadcn 원본(`shared/ui/ui/`)은 수정하지 않고 래퍼를 만든다
 - `'use client'` 는 필요한 잎 컴포넌트에만
-- 문구는 한국어 리터럴 (i18n 없음)
+- 문구는 한국어 리터럴
 
 상세 → [../rules/conventions.md](../rules/conventions.md)
 
@@ -88,7 +90,7 @@ pnpm --filter web exec eslint <변경 파일>
         "slice": "crew",
         "type": "modify|create|delete",
         "diff": "--- a/…\n+++ b/…\n@@ -12,7 +12,9 @@\n …",
-        "change_summary": "invalidateKeys 에 crewQueries.lists() 추가",
+        "change_summary": "onSuccess 의 invalidate 대상에 crewQueries.lists() 추가",
         "lines_added": 12,
         "lines_removed": 8
       }
@@ -150,9 +152,6 @@ for each file in implement_targets:
 pnpm --filter web exec tsc --noEmit
 pnpm --filter web exec eslint <변경 파일>
 ```
-
-> `pnpm --filter web lint` 는 `eslint . --fix` 라 **파일을 고친다.** 검증에는 쓰지 않는다.
-> `yarn` / `npm` 은 이 저장소에서 동작하지 않는다.
 
 ### 자동 MIGRATION 전환 조건
 

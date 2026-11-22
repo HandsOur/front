@@ -5,8 +5,8 @@ description: 테스트 작성 시 금지되는 15개 anti-pattern 정의. testin
 
 # Testing Anti-Patterns — 15개 금지 패턴
 
-> testing skill 의 부속 문서입니다. test-agent 에 테스트 작성을 위임할 때
-> 이 문서 숙지를 프롬프트에 반드시 포함하고, 결과물은 아래 15개 항목으로 감사합니다.
+> testing skill 의 부속 문서다. test-agent 에 테스트 작성을 위임할 때
+> 이 문서 숙지를 프롬프트에 반드시 포함하고, 결과물은 아래 15개 항목으로 감사한다.
 
 ---
 

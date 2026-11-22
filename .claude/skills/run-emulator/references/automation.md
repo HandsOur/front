@@ -44,8 +44,8 @@ Read 로 본 이미지가 축소돼 있으면 **배율을 곱해야** 원본 좌
 ## 변경 반영
 
 ```bash
-adb shell am force-stop com.onsquadmobile
-adb shell am start -n com.onsquadmobile/.MainActivity
+adb shell am force-stop com.handsour.app
+adb shell am start -n com.handsour.app/.MainActivity
 ```
 
 `--reset-cache` 로 Metro 를 새로 띄웠다면 번들 재생성에 1~2분 걸린다.
@@ -53,8 +53,8 @@ adb shell am start -n com.onsquadmobile/.MainActivity
 
 ## 캐시 때문에 화면이 안 바뀔 때
 
-TanStack Query 가 이전 결과를 들고 있으면 DB 를 고쳐도 화면이 그대로다.
-앱을 재시작하면 캐시가 비워진다.
+TanStack Query 가 이전 결과를 들고 있으면 데이터를 고쳐도 화면이 그대로다.
+캐시는 **웹뷰 안**(웹 쪽 QueryClient)에 있다. 앱을 재시작하면 웹뷰가 새로 떠서 비워진다.
 
 ## 첫 로딩 깜빡임 잡기
 
@@ -77,7 +77,7 @@ for i in 1 2 3 4 5 6; do adb pull /sdcard/m$i.png <경로>/f$i.png; done
 
 ```
 ! ~/Library/Android/sdk/emulator/emulator -avd <AVD> -gpu swiftshader_indirect -no-snapshot-load &
-! cd apps/mobile && npx react-native start
+! pnpm --filter @hands-our/mobile dev
 ```
 
 띄운 뒤 포트 잇는 것(`adb reverse`)은 에이전트가 해도 된다 — 그건 한 번 실행하고 끝나는 명령이다.

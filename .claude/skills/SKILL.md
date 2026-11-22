@@ -1,11 +1,11 @@
 ---
 name: skill-hub
-description: 사용 가능한 모든 skill의 허브입니다. 작업 유형에 맞는 skill 파일로 안내합니다.
+description: 사용 가능한 모든 skill의 허브다. 작업 유형에 맞는 skill 파일로 안내한다.
 ---
 
 # Skills 허브
 
-> 상세 내용은 각 파일을 참조하세요. 이 파일은 링크만 유지합니다.
+> 상세 내용은 각 파일을 참조한다. 이 파일은 링크만 유지한다.
 
 ## 코드 작성
 
@@ -27,18 +27,21 @@ description: 사용 가능한 모든 skill의 허브입니다. 작업 유형에 
 
 - [commit](./commit/SKILL.md) — 커밋 (푸시는 사용자가 직접 실행)
 
+## 기기
+
+- [run-emulator](./run-emulator/SKILL.md) — 에뮬레이터 / 시뮬레이터 기동
+
 ## 문서 작성
 
 - [humanizer](./humanizer/SKILL.md) — AI 티 나는 문장 다듬기 (프로젝트 문서/PR 본문)
 
-> 이슈/PR 조회는 별도 skill 없이 `gh` CLI 를 씁니다 (`gh issue view <번호>`, `gh pr view`).
+> 이슈/PR 조회는 별도 skill 없이 `gh` CLI 를 쓴다 (`gh issue view <번호>`, `gh pr view`).
 
 ## Context (읽기 전용 참조)
 
 - [../context/fsd.md](../context/fsd.md) — **FSD 레이어 규칙** (배치 판정, 린트 위반 처방)
-- [../context/architecture.md](../context/architecture.md) — 데이터 흐름 / 인증 / BFF / SSE
-- [../context/testing-msw.md](../context/testing-msw.md) — 테스트 환경 사실관계
-- [../context/mobile-webview.md](../context/mobile-webview.md) — RN 셸 현재 상태 & 전환 계획
+- [../context/architecture.md](../context/architecture.md) — 데이터 흐름 / 인증 / 임베드 / 브릿지
+- [../context/mobile-webview.md](../context/mobile-webview.md) — RN 앱 현재 상태
 - [../context/pipeline.md](../context/pipeline.md) — 여러 agent 를 엮을 때 누구를 언제 부르는가
 
 ## Rules

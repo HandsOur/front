@@ -1,6 +1,6 @@
 ---
 name: commit
-description: 커밋 & GitHub 푸시 skill입니다. "커밋해줘", "이거 푸시해줘", "변경사항 올려줘" 라고 하면 이 skill이 활성화됩니다.
+description: 커밋 & GitHub 푸시 skill이다. "커밋해줘", "이거 푸시해줘", "변경사항 올려줘" 라고 하면 이 skill이 활성화된다.
 allowed-tools: Read, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh pr view:*), Bash(gh pr create:*)
 argument-hint: [issue-number]
 model: sonnet
@@ -8,9 +8,9 @@ model: sonnet
 
 # Commit Skill — 커밋 가이드
 
-> "꼼꼼한 배포 담당자"처럼 작동합니다.
-> 변경사항을 확인하고, 의미 있는 커밋 메시지를 만들고, **커밋까지** 합니다.
-> 푸시는 사용자가 직접 합니다 (아래 `푸시` 절).
+> "꼼꼼한 배포 담당자"처럼 작동한다.
+> 변경사항을 확인하고, 의미 있는 커밋 메시지를 만들고, **커밋까지** 한다.
+> 푸시는 사용자가 직접 한다 (아래 `푸시` 절).
 
 **`allowed-tools` 를 `Bash(git *)` 통짜로 열지 않는다.** 서브커맨드별로 좁혀야
 `git push` / `git reset` / `git clean` 이 실수로 새어 나가지 않는다.
@@ -51,9 +51,8 @@ git commit -m "<메시지>"
 
 ## 푸시 — 사용자가 직접 실행한다
 
-`settings.local.json` 의 `deny` 에 `Bash(git push *)` 가 있다. **프롬프트도 뜨지 않는 하드 블록**이라
-이 skill 이 `git push` 를 시도하면 거기서 멈춘다. 의도된 안전장치다 — 원격에 올리는 것은
-되돌리기 어렵고, 올라간 뒤에는 캐시·색인에 남는다.
+**이 skill 은 `git push` 를 실행하지 않는다.** 원격에 올리는 것은 되돌리기 어렵고,
+올라간 뒤에는 캐시·색인에 남는다. 그래서 푸시는 사람이 누른다.
 
 그래서 커밋까지 끝낸 뒤 **명령을 만들어 건네고 멈춘다**:
 
@@ -65,8 +64,7 @@ git commit -m "<메시지>"
 
 `!` 를 앞에 붙이면 그 명령이 이 세션에서 실행되고 결과가 대화에 그대로 들어온다.
 
-> 자동 푸시를 원하면 `settings.local.json` 의 `deny` 에서 `Bash(git push *)` 를 뺀다.
-> 그 전까지 **"푸시했다" 고 보고하지 않는다** — 하지 않았기 때문이다.
+> **"푸시했다" 고 보고하지 않는다** — 하지 않았기 때문이다.
 
 ---
 
@@ -138,15 +136,11 @@ Closes #123
 
 - [ ] `git status` 확인 — 의도치 않은 파일 포함 여부
 - [ ] `.env`, `.env.local`, 시크릿 파일이 스테이징되지 않았는지 확인
-- [ ] `__tests__/fixtures/user.json`(E2E 로그인 세션) 같은 산출물이 섞이지 않았는지 확인
+- [ ] 빌드·테스트 산출물이 섞이지 않았는지 확인 (`*.tsbuildinfo`, `coverage/`, `.next/`, `__tests__/fixtures/*.json`)
 - [ ] 관련된 파일만 staging area 에 올렸는지 확인
-- [ ] 타입/린트/테스트를 돌렸는지 (lint-staged 같은 자동 훅은 **없다** — 직접 돌려야 한다)
+- [ ] 타입/린트/테스트를 돌렸는지
 
-```bash
-pnpm --filter web exec tsc --noEmit
-pnpm --filter web exec eslint apps/web/src
-pnpm --filter web test
-```
+명령은 [CLAUDE.md](../../CLAUDE.md) 의 `빌드 & 테스트 명령어` 를 따른다.
 
 ---
 
@@ -158,4 +152,4 @@ gh pr view --web
 ```
 
 - PR 본문에 `Closes #123` 을 넣으면 머지 시 이슈가 자동으로 닫힌다.
-- PR 을 열면 CI 의 E2E job 까지 돈다 (push 만으로는 unit/integration 만 돈다).
+- CI(`.github/workflows/test.yml`)는 타입 체크 · 린트 · 테스트를 돈다.

@@ -1,6 +1,6 @@
 # Subagent 라우팅 규칙
 
-> 대형 작업을 독립 컨텍스트로 분리하여 Context Rot을 방지합니다.
+> 대형 작업을 독립 컨텍스트로 분리하여 Context Rot을 방지한다.
 > **적용 범위**: 코드 변경이 수반되는 작업에만 적용. 질문/설명/논의는 메인 컨텍스트 직접 처리.
 
 ---
@@ -109,19 +109,6 @@ cp "$SCRATCH/foo.backup.ts" apps/web/src/foo.ts && git diff --stat apps/web/src/
 
 > 같은 이유로 `git checkout -- <file>`, `git reset`, `git clean` 도 위임 대상에서 제외한다.
 > 되돌릴 일이 있으면 **오케스트레이터가 직접** 처리하고, 그 전에 `git status` 로 확인한다.
-
----
-
-## 명령어 (subagent 프롬프트에 그대로 넣을 것)
-
-이 저장소는 **pnpm 모노레포**다. `yarn`/`npm` 을 쓰면 동작하지 않는다.
-
-```bash
-pnpm --filter web test                   # vitest run — 검증은 항상 전체 스위트로
-pnpm --filter web exec tsc --noEmit      # 타입 체크 (web 에는 type-check 스크립트가 없다)
-pnpm --filter web exec eslint <파일>      # 린트 검증 (`lint` 스크립트는 --fix 라 파일을 고친다)
-pnpm --filter web test:e2e               # Playwright — 명시 요청 시에만
-```
 
 ---
 

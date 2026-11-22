@@ -5,15 +5,15 @@ description: Use when reviewing test code — 테스트 코드 리뷰, 테스트
 
 # Review Test Skill — 테스트 코드 리뷰 가이드
 
-> **이 스킬은 가이드라인 참조 전용입니다.**
-> 실제 리뷰 실행은 반드시 `reviewer` subagent 에 위임하세요.
-> 메인 컨텍스트에서 직접 테스트 파일을 읽고 리뷰를 작성하지 마세요.
+> **이 스킬은 가이드라인 참조 전용이다.**
+> 실제 리뷰 실행은 반드시 `reviewer` subagent 에 위임한다.
+> 메인 컨텍스트에서 직접 테스트 파일을 읽고 리뷰를 작성하지 않는다.
 >
 > ```
 > Agent 도구 → reviewer (agents/reviewer.md) → 별도 컨텍스트에서 실행
 > ```
 >
-> 소스 코드 리뷰는 `/review-code`. 이 스킬은 **테스트 코드 전용**입니다.
+> 소스 코드 리뷰는 `/review-code`. 이 스킬은 **테스트 코드 전용**이다.
 
 ---
 
@@ -76,7 +76,7 @@ description: Use when reviewing test code — 테스트 코드 리뷰, 테스트
 
 ## 2️⃣ Anti-Pattern 감사
 
-[testing-anti-patterns.md](../testing/testing-anti-patterns.md) 의 15개로 감사하고, **각 지적에 AP 번호를 라벨링**한다.
+[testing-anti-patterns.md](../testing/references/testing-anti-patterns.md) 의 15개로 감사하고, **각 지적에 AP 번호를 라벨링**한다.
 
 | # | 확인 | 자주 놓치는 형태 |
 | --- | --- | --- |
@@ -232,6 +232,6 @@ description: Use when reviewing test code — 테스트 코드 리뷰, 테스트
 ## 🔗 추가 리소스
 
 - 테스트 작성 → [testing](../testing/SKILL.md)
-- 15개 anti-pattern → [testing-anti-patterns](../testing/testing-anti-patterns.md)
+- 15개 anti-pattern → [testing-anti-patterns](../testing/references/testing-anti-patterns.md)
 - 소스 코드 리뷰 → [review-code](../review-code/SKILL.md)
 - 코딩 컨벤션 → [conventions](../conventions/SKILL.md)

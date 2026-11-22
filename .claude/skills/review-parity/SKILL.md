@@ -7,16 +7,19 @@ model: opus
 
 # Parity Review Skill — 웹 ↔ RN 이관 동일성 리뷰
 
-> **이 스킬은 가이드라인 참조 전용입니다.**
-> 실제 리뷰 실행은 반드시 `reviewer` subagent 에 위임하세요.
-> 메인 컨텍스트에서 직접 양쪽 파일을 열고 대조표를 쓰지 마세요.
+> 절차와 예시는 onsquad 의 이관 작업에서 얻은 것이다. 이관을 시작하면 스펙부터 만들고 이 스킬을 쓴다.
+> 웹 원본이 없는 `apps/mobile` 코드 리뷰는 [review-code](../review-code/SKILL.md) 로 간다.
+
+> **이 스킬은 가이드라인 참조 전용이다.**
+> 실제 리뷰 실행은 반드시 `reviewer` subagent 에 위임한다.
+> 메인 컨텍스트에서 직접 양쪽 파일을 열고 대조표를 쓰지 않는다.
 >
 > ```
 > Agent 도구 → reviewer → 이 SKILL.md 를 읽고 그 절차·형식을 따른다
 > ```
 
-> 대상이 `apps/mobile/src/**` 이고 **웹에 원본이 있는 화면/컴포넌트**면 이 스킬을 씁니다.
-> RN 전용 코드(navigation, auth, bridge)는 원본이 없으므로 [review-code](../review-code/SKILL.md) 로 갑니다.
+> 대상이 `apps/mobile/src/**` 이고 **웹에 원본이 있는 화면/컴포넌트**면 이 스킬을 쓴다.
+> RN 전용 코드(navigation, auth, bridge)는 원본이 없으므로 [review-code](../review-code/SKILL.md) 로 간다.
 
 ---
 
@@ -24,8 +27,8 @@ model: opus
 
 **판정 기준은 "웹과 다르냐"가 아니라 "승인된 차이냐" 다.**
 
-이관은 모양을 옮기는 일이지 기능을 늘리거나 줄이는 일이 아닙니다.
-그래서 차이는 셋 중 하나입니다.
+이관은 모양을 옮기는 일이지 기능을 늘리거나 줄이는 일이 아니다.
+그래서 차이는 셋 중 하나다.
 
 | | 뜻 |
 | --- | --- |
@@ -34,8 +37,8 @@ model: opus
 | ❌ **미승인 차이** | 표에 없다 → **버그** |
 | ➕ **추가** | 웹에 없는 것을 RN 이 새로 넣었다 → 이관 범위 밖. 근거를 요구한다 |
 
-> spec 이 직접 말합니다 — **"이 표에 없는 차이는 버그다."**
-> 리뷰어가 표를 안 읽고 "의도된 것 같다"고 추측하면 이미 승인된 항목을 병합 불가로 오판합니다.
+> spec 이 직접 말한다 — **"이 표에 없는 차이는 버그다."**
+> 리뷰어가 표를 안 읽고 "의도된 것 같다"고 추측하면 이미 승인된 항목을 병합 불가로 오판한다.
 
 ---
 
@@ -62,7 +65,7 @@ grep -n "웹과 의도적으로 다른 것" -A 30 .claude/context/phase4c-crew-h
 
 ## 1단계 — 파일 매핑표를 만든다
 
-**파일명이 양쪽에서 다릅니다.** 매핑을 안 만들면 짝을 놓칩니다.
+**파일명이 양쪽에서 다르다.** 매핑을 안 만들면 짝을 놓친다.
 
 | 웹 | RN |
 | --- | --- |
@@ -106,13 +109,13 @@ grep -n "웹과 의도적으로 다른 것" -A 30 .claude/context/phase4c-crew-h
 □ invalidate 대상이 같은가
 ```
 
-> **웹은 BFF 가 토큰을 주입하지만 RN 은 셸이 직접 공급**합니다. 이 차이는 구조상 승인된 것이며
-> 화면 레벨에서 다시 다루지 않습니다. → `context/mobile-webview.md`
+> **핸즈아워는 웹도 백엔드를 직접 부르고, 앱 안에서는 셸이 브릿지로 토큰을 공급**한다 (BFF 없음). 이 구조는 승인된 것이며
+> 화면 레벨에서 다시 다루지 않는다. → `context/mobile-webview.md`
 
 ### 축 3. 레이아웃 (CSS)
 
-`apps/mobile/tailwind.config.js` 가 **웹 config 를 preset 으로 그대로 씁니다.**
-토큰 어휘가 같다는 뜻이라 **className 을 문자 단위로 대조하는 것이 유효**합니다.
+`apps/mobile/tailwind.config.js` 와 `apps/web/tailwind.config.ts` 가 **같은 프리셋(`@hands-our/config/tailwind-preset`)을 쓴다.**
+토큰 어휘가 같다는 뜻이라 **className 을 문자 단위로 대조하는 것이 유효**한다.
 
 ```
 □ className 을 나란히 놓고 유틸 단위로 대조했는가
@@ -123,8 +126,9 @@ grep -n "웹과 의도적으로 다른 것" -A 30 .claude/context/phase4c-crew-h
 □ 뷰포트 단위(dvh/svh/vw)를 어떻게 대체했는가
    → 고정값(h-64)으로 굳혔으면 ❌ 의심. useWindowDimensions 로 계산 가능한지 본다
 □ 색을 토큰으로 썼는가, 그리고 웹의 값과 같은가
-   예: 웹 bg-[#f8f8f8] ↔ RN bg-grayscale100(#F8F8F8) → 같다. ✅
-   예: 웹 --primary(#FF6A00) ↔ RN primary500(#FF7800) → 미세하게 다르다. 기록한다
+   (onsquad 사례) 웹 bg-[#f8f8f8] ↔ RN bg-grayscale100(#F8F8F8) → 같다. ✅
+   (onsquad 사례) 웹 --primary(#FF6A00) ↔ RN primary500(#FF7800) → 미세하게 다르다. 기록한다
+   핸즈아워는 양쪽이 같은 프리셋이라 **토큰 이름이 같으면 값도 같다.** 볼 것은 임의값(`bg-[#…]`)뿐이다
 □ 하드코딩 hex 가 없는가 (lucide color/fill/stroke · ActivityIndicator 는 prop 이라 예외)
 □ 웹의 오타 클래스에 속지 않았는가
    예: border-grayScale400 은 토큰에 없어 shadcn --border 로 렌더된다.
@@ -133,7 +137,7 @@ grep -n "웹과 의도적으로 다른 것" -A 30 .claude/context/phase4c-crew-h
 
 ### 축 4. 여백 · 마진
 
-**여백은 컴포넌트만 보면 반드시 틀립니다. 부모까지 올라가세요.**
+**여백은 컴포넌트만 보면 반드시 틀린다. 부모까지 올라간다.**
 
 ```
 □ 부모 레이아웃의 padding 을 확인했는가
@@ -178,8 +182,8 @@ pnpm --filter @hands-our/mobile lint           # eslint . (--fix 아님, 안전)
 **기준선을 먼저 확인하고 증가분만 본다.** 기존 에러(예: `addCrewPostFetch` 의 `BlobOptions`)를
 이번 변경의 문제로 보고하지 않는다. 대신 "기준선이 빨간 상태라 새 에러가 묻힌다"는 사실은 남긴다.
 
-`apps/mobile` 에는 `eslint-plugin-boundaries` 가 **없습니다.** 웹에서 린트가 잡아주던 것을
-사람이 봐야 합니다 — 특히 **슬라이스 공개 API(`index.ts`) 우회**.
+`apps/mobile` 에는 `eslint-plugin-boundaries` 가 **없다.** 웹에서 린트가 잡아주던 것을
+사람이 봐야 한다 — 특히 **슬라이스 공개 API(`index.ts`) 우회**.
 
 ---
 
@@ -268,5 +272,4 @@ RN 에 `eslint-plugin-boundaries` 가 없어 린트가 못 잡는 것만. 예: �
 
 - [../review-code/SKILL.md](../review-code/SKILL.md) — RN 전용 코드 / 웹 소스 리뷰
 - [../../context/mobile-webview.md](../../context/mobile-webview.md) — RN 셸 현재 상태
-- [../../context/native-migration-plan.md](../../context/native-migration-plan.md) — Phase 계획
-- [../../context/phase3-design-system-spec.md](../../context/phase3-design-system-spec.md) — 웹 전용 유틸 처리 · shared/ui 미러 규칙
+- 분담 원칙의 원본 → `~/Desktop/hands-our-spec/docs/webview-strategy.md`

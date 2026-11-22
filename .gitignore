@@ -8,6 +8,7 @@ out/
 dist/
 build/
 .turbo/
+*.tsbuildinfo
 
 # 환경변수
 .env
@@ -40,3 +41,6 @@ apps/mobile/ios/build/
 apps/mobile/ios/*.xcworkspace/xcuserdata/
 *.keystore
 !debug.keystore
+
+# next dev 가 매번 만드는 파일
+apps/web/AGENTS.md

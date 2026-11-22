@@ -1,8 +1,6 @@
 # Conventions — 프로젝트 코딩 컨벤션
 
-> 이 파일은 "프로젝트의 공통 언어"입니다.
-> 팀원 모두가 같은 패턴을 쓰면, 코드가 마치 한 사람이 쓴 것처럼 읽힙니다.
-> 상세 패턴은 하위 링크를 참조하세요 — 이 파일은 500줄 이하로 유지합니다.
+> 상세 패턴은 하위 링크를 참조한다 — 이 파일은 500줄 이하로 유지한다.
 >
 > 대상: `apps/web`. 모노레포 전반 정보는 [CLAUDE.md](../CLAUDE.md) 참조.
 
@@ -13,20 +11,24 @@
 - **프레임워크**: Next.js 16 App Router + React 19 + TypeScript
 - **서버 상태**: TanStack Query v5 (`@tanstack/react-query`)
 - **전역 클라이언트 상태**: React Context (`src/app/providers/`)
-  - `zustand` 가 dependency 에 남아 있지만 **현재 코드에서 사용하지 않습니다.** 새로 도입하려면 먼저 논의하세요.
 - **폼**: react-hook-form + **zod** (`@hookform/resolvers/zod`)
-- **인증**: next-auth v5 (beta) + BFF 라우트(`app/api/bff/[...path]`)
+- **인증**: 앱 웹뷰에서는 **브릿지가 토큰을 공급**한다 (`shared/api/accessTokenProvider`).
+  백엔드를 직접 호출한다.
 - **스타일**: Tailwind CSS
 - **컴포넌트**: shadcn/ui 기반 (`src/shared/ui/ui/`) + 자체 래퍼 (`src/shared/ui/{Name}/`)
 - **오버레이**: overlay-kit (모달/알럿/바텀시트)
-- **테스트**: Vitest (unit/integration) + Playwright (e2e) + MSW
-- **기타**: dayjs, es-toolkit, lucide-react, vaul(Drawer), embla-carousel, react-markdown
+- **테스트**: Vitest (unit/integration) + MSW
+- **기타**: dayjs, es-toolkit, lucide-react, vaul(Drawer), react-error-boundary, react-intersection-observer
 
 ### 디자인 토큰
 
-- 모든 스타일은 **Tailwind** 로 작성합니다. 커스텀 색상 토큰은 `apps/web/tailwind.config.ts` 와
-  `src/app/styles/globals.css` 의 CSS Variable 을 사용합니다. (예: `grayscale300`, `grayscale600`)
-- 임의 hex 값 하드코딩 금지 — 토큰에 없으면 토큰을 먼저 추가합니다.
+- 모든 스타일은 **Tailwind** 로 작성한다. 토큰의 원본은 **`packages/config/tailwind-preset.js` 하나**이고
+  웹과 앱이 같은 파일을 preset 으로 쓴다. `apps/web/tailwind.config.ts` 에는 값을 적지 않는다.
+- 색은 팔레트(`bg-grayscale-300`, `text-primary-700`)보다 **의미 토큰**(`bg-bg-subtle`, `text-text-muted`,
+  `bg-brand-strong`)을 먼저 쓴다. 이름은 프리셋의 `semantic` 을 확인한다 — 짐작으로 쓰지 않는다.
+- shadcn 용 CSS 변수만 `src/app/styles/globals.css` 에 있다.
+- 클래스 병합은 `cn()`(`src/shared/lib/utils.ts`)을 쓴다. 기본 `twMerge` 는 토큰 스케일을 몰라 색을 지운다.
+- 임의 hex 값 하드코딩 금지 — 토큰에 없으면 토큰을 먼저 추가한다.
 
 ---
 
@@ -36,14 +38,14 @@
 app → pages → widgets → features → entities → shared
 ```
 
-**의존 방향과 형제 슬라이스 금지는 `eslint-plugin-boundaries` 가 강제합니다**
-(`apps/web/eslint.config.ts`, level: error). 규칙 원문을 여기 옮겨 적지 않습니다 — 린트가 원본입니다.
+**의존 방향과 형제 슬라이스 금지는 `eslint-plugin-boundaries` 가 강제한다**
+(`apps/web/eslint.config.ts`, level: error). 규칙 원문을 여기 옮겨 적지 않는다 — 린트가 원본이다.
 
-린트가 **못 잡는** 두 가지는 사람이 지킵니다.
+린트가 **못 잡는** 두 가지는 사람이 지킨다.
 
 1. **슬라이스 밖에서는 공개 API(`index.ts`)만 import 한다.**
-   `@/features/crew/home/ui/CrewHome` 같은 우회는 린트를 통과하므로 리뷰에서 잡습니다.
-2. **Next 라우트(`app/**/page.tsx`)는 FSD Pages 를 re-export 만 한다.** `src/` 밖이라 룰 범위 밖입니다.
+   `@/features/crew/home/ui/CrewHome` 같은 우회는 린트를 통과하므로 리뷰에서 잡는다.
+2. **Next 라우트(`app/**/page.tsx`)는 FSD Pages 를 re-export 만 한다.** `src/` 밖이라 룰 범위 밖이다.
 
 ```bash
 pnpm --filter web exec eslint src   # 위반 확인
@@ -53,7 +55,7 @@ pnpm --filter web exec eslint src   # 위반 확인
 
 ### 세그먼트
 
-슬라이스 내부는 아래 세그먼트로 나눕니다. 필요한 것만 만듭니다.
+슬라이스 내부는 아래 세그먼트로 나눈다. 필요한 것만 만든다.
 
 | 세그먼트 | 내용 |
 | --- | --- |
@@ -99,7 +101,7 @@ MSW 핸들러:    {도메인}.handlers.ts       crew.handlers.ts
 
 ### 폴더 주의사항
 
-하위 폴더명에 부모 이름을 중복하지 않습니다.
+하위 폴더명에 부모 이름을 중복하지 않는다.
 
 ```
 ✅ features/crew/manage/members/
@@ -110,9 +112,9 @@ MSW 핸들러:    {도메인}.handlers.ts       crew.handlers.ts
 
 ## Export 규칙
 
-- **슬라이스마다 `index.ts` 를 둡니다.** FSD 의 공개 API 이므로 이건 "배럴 금지" 대상이 아닙니다.
-- 공개 API 에는 **밖에서 실제로 쓰는 것만** 내보냅니다. 슬라이스 내부 전용은 export 하지 않습니다.
-- 세그먼트 안쪽에 추가 `index.ts` 를 겹겹이 만들지 않습니다 — 순환참조를 부릅니다.
+- **슬라이스마다 `index.ts` 를 둔다.** FSD 의 공개 API 이므로 이건 "배럴 금지" 대상이 아니다.
+- 공개 API 에는 **밖에서 실제로 쓰는 것만** 내보낸다. 슬라이스 내부 전용은 export 하지 않는다.
+- 세그먼트 안쪽에 추가 `index.ts` 를 겹겹이 만들지 않는다 — 순환참조를 부른다.
 
 ```ts
 // src/features/crew/home/index.ts
@@ -128,15 +130,18 @@ export * from './types/crew.types';
 ## TypeScript 규칙
 
 - `as` 타입 단언은 불가피한 경우에만 최소 사용
-- **"되게끔" 우회 금지**: 타입/린트 에러를 통과시키려고 `any`, `as any`, `@ts-ignore`,
-  `eslint-disable`(특히 `no-explicit-any`)로 규칙을 어기지 않는다. 에러가 나면 우회하지 말고 타입을 올바르게 설계한다.
+- **"되게끔" 우회 금지**: 타입/린트 에러를 통과시키려고 `eslint-disable` 로 규칙을 어기지 않는다.
+  에러가 나면 우회하지 말고 타입을 올바르게 설계한다.
   **테스트 코드도 동일** — 런타임에 null이 오는 fixture는 `Partial<Record<keyof T, unknown>>`로 타이핑하고
   `as unknown as <대상타입>`으로 한 번만 단언한다.
 - 매개변수가 3개 이상이면 **객체**로 전달
 - 모든 함수, props, 반환값에 타입 명시
 - 복잡한 로직은 JSDoc으로 설명 추가
 - 도메인 타입은 `entities/{도메인}/types/{도메인}.types.ts`, 범용 타입은 `shared/types/`
-- API 응답 타입은 **API 명세 기준**으로 유지하고 `ResponseModel` 을 확장한다
+- API 응답 타입은 **API 명세 기준**으로 유지한다. **응답 봉투는 없다** — 백엔드가 본문을 그대로 준다
+
+> 아래 예시는 onsquad 의 것이라 응답 봉투(`ResponseModel`, `data`)가 붙어 있다.
+> **파일 배치와 JSDoc 스타일만** 참고한다.
 
 ```ts
 // src/entities/crew/api/crewListGetFetch.ts
@@ -161,7 +166,7 @@ export interface CrewListResponseProps extends ResponseModel {
 }
 ```
 
-- 응답 필드마다 JSDoc 한 줄로 의미를 남깁니다 (기존 코드 스타일).
+- 응답 필드마다 JSDoc 한 줄로 의미를 남긴다 (기존 코드 스타일).
 
 ---
 
@@ -169,7 +174,7 @@ export interface CrewListResponseProps extends ResponseModel {
 
 ```
 컴포넌트 / 훅
-  ↓ useQuery(crewQueries.detail({ crewId })) · useApiMutation
+  ↓ useQuery(crewQueries.detail({ crewId })) · useMutation
 entities/{도메인}/api/{도메인}.queries.ts   ← 쿼리 팩토리 (queryKey + queryFn)
   ↓
 entities/{도메인}/api/{name}Fetch.ts        ← SRP: 파일 1개 = API 1개
@@ -177,15 +182,17 @@ entities/{도메인}/api/{name}Fetch.ts        ← SRP: 파일 1개 = API 1개
 shared/api/common.ts                        ← fetch 기반 ApiClient
 ```
 
-- `apiFetch` (인증) / `publicApiFetch` (비인증) 두 인스턴스를 사용합니다.
-- 브라우저에서 인증 요청은 **BFF(`/api/bff`)** 로 나가고 서버가 토큰을 주입합니다. 클라이언트에 토큰을 노출하지 않습니다.
-- 백엔드는 모든 응답을 HTTP 200 으로 내려주므로, 토큰 만료는 body 의 `error.code === 'T003'` 으로도 판별합니다.
+- `apiFetch` (인증) / `publicApiFetch` (비인증) 두 인스턴스를 사용한다.
+- **백엔드를 직접 호출한다** (BFF 없음). base 는 `NEXT_PUBLIC_API_BASE_URL`, 없으면 `/api` 이다.
+- **백엔드는 HTTP 상태코드를 지킨다.** 성공/실패는 `response.ok` 로 가르고, 실패는 `ApiError` 로 던진다.
+  분기는 **`error.status`** 로 한다 — 메시지 문자열로 분기하지 않는다.
+- 토큰 만료는 **401** 이다 (`shared/lib/auth/isTokenExpiredError.ts`). `common.ts` 가 한 번만 갱신하고 재시도한다.
 
 ---
 
 ## Query Key
 
-`entities/{도메인}/api/{도메인}.queries.ts` 의 **쿼리 팩토리 객체**로 관리합니다.
+`entities/{도메인}/api/{도메인}.queries.ts` 의 **쿼리 팩토리 객체**로 관리한다. (아래는 onsquad 의 예시다 — 형태만 본다.)
 
 ```ts
 export const crewQueries = {
@@ -193,32 +200,31 @@ export const crewQueries = {
   lists: () => [...crewQueries.root(), 'list'],
   list: (params = {}) => queryOptions({ queryKey: [...crewQueries.lists(), size, page, crewName], queryFn }),
   detail: ({ crewId }) =>
-    makeQueryOptions([...crewQueries.root(), 'detail', crewId], () => crewDetailGetFetch({ crewId })),
+    queryOptions({ queryKey: [...crewQueries.root(), 'detail', crewId], queryFn: () => crewDetailGetFetch({ crewId }) }),
 };
 ```
 
-- 키는 항상 상위 키를 스프레드해서 만듭니다 — 부분 invalidate 가 가능해집니다.
-- `makeQueryOptions` (`shared/lib/queries`)를 쓰면 응답 봉투의 `error` 를 `QueryError` 로 바꿔 던져줍니다.
+- 키는 항상 상위 키를 스프레드해서 만든다 — 부분 invalidate 가 가능해진다.
+- TanStack Query 의 `queryOptions` 를 그대로 쓴다. `queryFn` 이 `ApiError` 를 던지면 그대로 쿼리 에러가 된다.
 
 ---
 
 ## 에러 처리
 
-- 조회: `useApiQuery` 또는 `makeQueryOptions` + `useQuery`
-- 변경: `useApiMutation` — 성공 시 `invalidateKey`/`invalidateKeys` 로 캐시 무효화, 실패 시 토스트
-- **토큰 만료 로그아웃은 `shared/lib/queries/get-query-client.ts` 의 QueryCache/MutationCache `onError` 에서 중앙 처리**합니다.
-  개별 훅에서 만료를 다시 다루지 마세요.
-- 네트워크 타임아웃(15초)은 `shared/api/common.ts` 가 공통 토스트로 처리합니다.
+- 조회: `queryOptions` + `useQuery`. 변경: `useMutation` + `queryClient.invalidateQueries`.
+- **토큰 만료(401) 재시도는 `shared/api/common.ts` 가 한다.** 개별 훅에서 만료를 다시 다루지 않는다.
+- 네트워크 타임아웃은 15초다 (`common.ts` 의 `AbortSignal.timeout`). 화면에 어떻게 알릴지는 아직 정하지 않았다.
+- QueryClient 기본값은 `app/providers/QueryProvider.tsx` 에 있다 (`retry: 1`, `staleTime` 60초, 포커스 재조회 끔).
 
 ---
 
 ## Form 규칙
 
-- `FormProvider` + `useFormContext` 조합을 사용합니다. `formMethod` 를 props 로 내리지 않습니다.
-- 스키마는 **zod** 로 작성하고 `zodResolver` 로 연결합니다.
-- Add / Edit 양쪽에서 재사용되는 필드 묶음은 **공통 Form 으로 분리**하고, `AddForm` / `EditForm` 이 조합합니다.
-  (참고 구현: `features/crew/form/ui/CrewForm.tsx` ← `new/ui/AddForm.tsx`, `edit/ui/EditForm.tsx`)
-- 정규식은 `shared/config/regexp.ts` 의 상수를 사용합니다.
+- `FormProvider` + `useFormContext` 조합을 사용한다. `formMethod` 를 props 로 내리지 않는다.
+- 스키마는 **zod** 로 작성하고 `zodResolver` 로 연결한다.
+- Add / Edit 양쪽에서 재사용되는 필드 묶음은 **공통 Form 으로 분리**하고, `AddForm` / `EditForm` 이 조합한다.
+  (onsquad 의 구현: `features/crew/form/ui/CrewForm.tsx` ← `new/ui/AddForm.tsx`, `edit/ui/EditForm.tsx`)
+- 정규식은 스키마마다 복붙하지 않고 `shared/config/` 에 상수로 모은다.
 
 ```ts
 export const loginSchema = z.object({
@@ -251,16 +257,16 @@ zod 는 실패한 검사를 **전부** 모으므로(yup 은 첫 실패에서 멈
 
 ## 서버 컴포넌트 / 클라이언트 컴포넌트
 
-- Next App Router 기본은 **서버 컴포넌트**입니다.
-- 훅·이벤트 핸들러·브라우저 API 를 쓰는 컴포넌트에만 파일 최상단에 `'use client'` 를 붙입니다.
-- `'use client'` 를 상위로 끌어올려 트리 전체를 클라이언트로 만들지 마세요 — 필요한 잎(leaf)에만 붙입니다.
+- Next App Router 기본은 **서버 컴포넌트**이다.
+- 훅·이벤트 핸들러·브라우저 API 를 쓰는 컴포넌트에만 파일 최상단에 `'use client'` 를 붙인다.
+- `'use client'` 를 상위로 끌어올려 트리 전체를 클라이언트로 만들지 않는다 — 필요한 잎(leaf)에만 붙인다.
 
 ---
 
 ## JSX 작성 순서
 
-JSX는 **이벤트 → 상태 → UI** 순서로 위에서 아래로 읽히도록 구성합니다.
-모달, 토스트 등 오버레이 요소는 `return` 근처에서 처리합니다.
+JSX는 **이벤트 → 상태 → UI** 순서로 위에서 아래로 읽히도록 구성한다.
+모달, 토스트 등 오버레이 요소는 `return` 근처에서 처리한다.
 
 ---
 
@@ -282,5 +288,5 @@ JSX는 **이벤트 → 상태 → UI** 순서로 위에서 아래로 읽히도�
 
 ## 다국어(i18n)
 
-현재 이 프로젝트에는 i18n 이 없습니다. **문구는 한국어 리터럴로 직접 작성**합니다.
-도입이 필요해지면 먼저 논의하세요.
+**문구는 한국어 리터럴로 직접 작성**한다.
+i18n 도입이 필요해지면 먼저 논의한다.

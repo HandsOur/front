@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  // 웹뷰 안에서 확대가 되면 네이티브 탭 바와 웹 콘텐츠가 어긋난다.
+  // 웹뷰 안에서 확대가 되면 네이티브 화면과 웹 콘텐츠가 어긋난다.
   maximumScale: 1,
   themeColor: '#FFFFFF',
 };

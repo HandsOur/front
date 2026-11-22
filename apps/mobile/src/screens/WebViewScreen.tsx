@@ -1,19 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import type { WebViewMessageEvent } from 'react-native-webview';
 import WebView from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  buildAppInitScript,
-  emitEvent,
-  handleWebMessage,
-  SUPPORTED_METHODS,
-  type NotifyHandlers,
-} from '@hands-our/bridge/native';
-import { BRIDGE_VERSION, type AppInit, type TabName } from '@hands-our/bridge';
-import { APP_VERSION, TAB_PATHS, WEB_BASE_URL, WEB_ORIGIN_WHITELIST } from '../shared/config/env';
-import { getWebViewInjector, registerWebView, unregisterWebView } from '../bridge/webviewRegistry';
+import { buildAppInitScript, handleWebMessage, SUPPORTED_METHODS, type NotifyHandlers } from '@hands-our/bridge/native';
+import { BRIDGE_VERSION, type AppInit } from '@hands-our/bridge';
+import { APP_VERSION, WEB_BASE_URL, WEB_ORIGIN_WHITELIST } from '../shared/config/env';
 import { OfflineScreen } from './OfflineScreen';
 
 // `WebView<P = undefined>` 의 기본 제네릭(undefined)으로 두면 `WebViewProps & undefined`
@@ -23,20 +16,19 @@ import { OfflineScreen } from './OfflineScreen';
 type AppWebView = WebView<object>;
 
 interface WebViewScreenProps {
-  tab: TabName;
+  /** 웹 경로 (`/` 로 시작). `WEB_BASE_URL` 뒤에 붙여 연다 */
+  path: string;
 }
 
 type Status = 'loading' | 'ready' | 'error';
 
 /**
- * 탭 하나를 담당하는 WebView.
+ * 웹 페이지 하나를 여는 화면.
  *
- * **탭을 바꿔도 이 컴포넌트는 파괴되지 않는다** — 이걸 보장하는 쪽은 여기가 아니라
- * `TabNavigator` 다 (bottom-tabs 의 기본 동작). 이 화면 쪽에서 지켜야 할 것은
- * 에러 상태(`status === 'error'`)일 때만 WebView 를 내리는 것 — 정상 탭 전환으로는
- * 절대 이 경로를 타지 않는다.
+ * 로드에 실패하면 WebView 를 내리고 {@link OfflineScreen} 을 보여 준다.
+ * "다시 시도" 는 `key` 를 바꿔 WebView 를 새로 만든다.
  */
-export const WebViewScreen = ({ tab }: WebViewScreenProps): React.JSX.Element => {
+export const WebViewScreen = ({ path }: WebViewScreenProps): React.JSX.Element => {
   const webviewRef = useRef<AppWebView>(null);
   const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<Status>('loading');
@@ -47,15 +39,7 @@ export const WebViewScreen = ({ tab }: WebViewScreenProps): React.JSX.Element =>
     webviewRef.current?.injectJavaScript(script);
   }, []);
 
-  // 마운트/언마운트 시(포커스 여부와 무관하게) 이 탭의 injector 를 등록한다.
-  // favorites.changed 를 다른 탭이 전달하려면, 이 탭이 블러된 상태에서도 레지스트리에
-  // 남아 있어야 한다 — 그래서 useFocusEffect 가 아니라 평범한 useEffect 를 쓴다.
-  useEffect(() => {
-    registerWebView(tab, injectJavaScript);
-    return () => unregisterWebView(tab);
-  }, [tab, injectJavaScript]);
-
-  // Android 하드웨어 뒤로가기 — 이 탭이 화면에 보일 때만 가로챈다.
+  // Android 하드웨어 뒤로가기 — 이 화면이 보일 때만 가로챈다.
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== 'android') {
@@ -82,22 +66,11 @@ export const WebViewScreen = ({ tab }: WebViewScreenProps): React.JSX.Element =>
         'link.openExternal': (payload) => {
           Linking.openURL((payload as { url: string }).url).catch(() => {});
         },
-        'favorites.changed': () => {
-          // 다른 탭 웹뷰(즐겨찾기)에 전달한다. 이 이벤트 자체를 중계하는 전용 메시지가
-          // 계약(contract.ts)에 없으므로, 이미 있는 `tab.focused` 를 재사용한다 —
-          // 스펙 5.2절이 `tab.focused` 의 웹 쪽 반응으로 "즐겨찾기 등 데이터를 다시
-          // 불러옴" 을 명시하고 있어 의미가 그대로 맞는다.
-          const favoritesInject = getWebViewInjector('favorites');
-
-          if (favoritesInject && tab !== 'favorites') {
-            emitEvent('tab.focused', { tab: 'favorites' }, favoritesInject);
-          }
-        },
       };
 
       handleWebMessage(event.nativeEvent.data, { notify: notifyHandlers }, injectJavaScript);
     },
-    [tab, injectJavaScript],
+    [injectJavaScript],
   );
 
   const handleRetry = useCallback(() => {
@@ -116,7 +89,6 @@ export const WebViewScreen = ({ tab }: WebViewScreenProps): React.JSX.Element =>
     safeArea: { top: insets.top, bottom: insets.bottom },
     auth: { status: 'signedOut' },
     methods: SUPPORTED_METHODS,
-    tab,
   };
 
   return (
@@ -124,7 +96,7 @@ export const WebViewScreen = ({ tab }: WebViewScreenProps): React.JSX.Element =>
       <WebView<object>
         key={reloadKey}
         ref={webviewRef}
-        source={{ uri: `${WEB_BASE_URL}${TAB_PATHS[tab]}` }}
+        source={{ uri: `${WEB_BASE_URL}${path}` }}
         originWhitelist={WEB_ORIGIN_WHITELIST}
         injectedJavaScriptBeforeContentLoaded={buildAppInitScript(appInit)}
         onMessage={onMessage}

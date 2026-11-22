@@ -1,6 +1,6 @@
 ---
 name: msw-mock
-description: MSW mock 핸들러 작성 및 통합테스트 skill입니다. "mock 만들어줘", "미구현 API mock", "MSW 핸들러 추가", "통합테스트 짜줘" 라고 하면 활성화됩니다. 전역 핸들러는 성공 응답만 두고 시나리오는 테스트에서 오버라이드합니다.
+description: MSW mock 핸들러 작성 및 통합테스트 skill이다. "mock 만들어줘", "미구현 API mock", "MSW 핸들러 추가", "통합테스트 짜줘" 라고 하면 활성화된다. 전역 핸들러는 성공 응답만 두고 시나리오는 테스트에서 오버라이드한다.
 allowed-tools: Read, Grep, Write, Edit
 model: sonnet
 ---
@@ -15,6 +15,17 @@ model: sonnet
 
 함정 체크리스트(증상 → 원인) → [references/traps.md](./references/traps.md)
 
+> **예시 코드는 onsquad 의 것이다** (크루 도메인 · `/api/bff` · 응답 봉투). 핸들러를 짜는 **형태**만 본다.
+> 이 저장소의 사실은 아래 셋이다. 예시와 다르면 이쪽이 맞다.
+>
+> | | 이 저장소 |
+> | --- | --- |
+> | base URL | `http://localhost/api` — BFF 없음 |
+> | 응답 | **봉투 없음.** 성공은 본문 그대로, 실패는 HTTP 4xx/5xx (§3) |
+> | 핸들러 없는 요청 | **테스트 실패** (`onUnhandledRequest: 'error'`) |
+>
+> 지금 있는 핸들러는 `handlers/sign.handlers.ts` 하나이고, 수어 API 계약이 미정이라 그 응답 모양은 **자리표시자**다.
+
 ---
 
 ## 1. 파일 배치
@@ -25,9 +36,7 @@ apps/web/__tests__/
 └── setup/msw/
     ├── server.ts                       ← setupServer(...도메인별 핸들러)
     └── handlers/
-        ├── auth.handlers.ts
-        ├── crew.handlers.ts
-        └── notification.handlers.ts
+        └── sign.handlers.ts            ← 지금 있는 것은 이것 하나
 ```
 
 새 도메인을 추가하면:
@@ -41,7 +50,7 @@ apps/web/__tests__/
 
 - **`msw` 의 날것 `http.*` 를 쓴다.** 이 저장소에는 헬퍼 레이어가 없다. 만들지도 마라
   (한 개 테스트를 위해 추상화를 세우면 다음 사람이 두 겹을 읽어야 한다).
-- **URL 은 절대 경로.** 인증 호출은 브라우저에서 BFF 로 나가므로 base 는 `http://localhost/api/bff` 다.
+- **URL 은 절대 경로.** base 는 `http://localhost/api` 다 (`NEXT_PUBLIC_API_BASE_URL` 이 없을 때의 기본값 `/api`).
   `vitest.config.mts` 의 `jsdom.url = 'http://localhost'` 가 origin 을 고정해 준다.
 - **전역 핸들러에는 성공 응답만 둔다.** 에러·빈 목록·특정 페이지는 테스트에서 `server.use()` 로 덮는다 (§4).
 - **응답 타입을 붙인다.** `HttpResponse.json<CrewListResponseProps>(...)` — 스펙 이탈을 `tsc` 가 먼저 잡는다.
@@ -77,34 +86,30 @@ export const crewHandlers = [
 
 ---
 
-## 3. 응답 봉투 — 이게 이 프로젝트의 핵심 함정
+## 3. 응답 모양 — 봉투가 없다
 
-백엔드는 **거의 모든 응답을 HTTP 200 으로 준다.** 성공/실패는 body 로 구분한다.
-
-```ts
-// 성공
-{ success: true, status: 200, data: { … } }
-
-// 실패 (HTTP 는 여전히 200)
-{ success: false, status: 200, error: { code: 'CRM001', message: '크루에 속해있지 않습니다.' } }
-
-// 토큰 만료 — 이 code 가 로그아웃 트리거다
-{ success: false, status: 200, error: { code: 'T003', message: '토큰 만료' } }
-```
-
-그래서 **에러 시나리오를 `status: 500` 하나로 흉내내면 안 된다.**
-실제 코드 경로(`ApiClient` → `QueryError` → `QueryCache.onError`)를 타지 않아서,
-테스트는 통과하는데 프로덕션 동작은 검증되지 않는다.
+**백엔드는 HTTP 상태코드를 지킨다.** `shared/api/common.ts` 는 `response.ok` 하나로 성공/실패를 가르고,
+실패면 `ApiError(status, message, code)` 를 던진다.
 
 ```ts
-// ❌ 실제 서버와 다른 모양
-HttpResponse.json({}, { status: 500 });
+// 성공 — 본문이 곧 데이터다
+HttpResponse.json({ results: [...], totalCount: 1 });
 
-// ✅ 서버가 실제로 주는 모양
-HttpResponse.json({ success: false, status: 200, error: { code: 'CRM001', message: '…' } });
+// 실패 — 상태코드로 만든다. 본문의 message · code 는 ApiError 로 옮겨진다
+HttpResponse.json({ message: '찾을 수 없어요.', code: 'SIGN_NOT_FOUND' }, { status: 404 });
+
+// 토큰 만료 — 401. common.ts 가 한 번 갱신하고 원요청을 다시 보낸다
+HttpResponse.json({ message: '만료' }, { status: 401 });
 ```
 
-> HTTP 5xx 자체를 검증하고 싶을 때만 status 를 쓴다 (`ApiClient` 의 `!response.ok` 분기).
+실패 본문의 모양(`message` · `code`)은 **아직 확정이 아니다** (`ApiErrorBody` 가 전부 선택적인 이유).
+
+```ts
+// ❌ onsquad 방식 — 여기서는 response.ok 라 "성공"으로 처리되고 ApiError 경로를 타지 않는다
+HttpResponse.json({ success: false, status: 200, error: { code: 'T003', message: '…' } });
+```
+
+> 아래 예시들의 `{ success, status, data }` 와 `T003` 은 onsquad 의 것이다. 옮겨 쓰지 않는다.
 
 ---
 
@@ -170,8 +175,8 @@ http.post(`${BASE}/crews/:crewId/requests/:id/accept`, ({ params }) => {
 카운터 방식은 요청 payload 를 엉뚱하게 훼손해도 **호출 순서만 보고 통과한다.**
 요청 기준으로 바꾸면 같은 훼손에서 테스트가 실패한다 — 그게 테스트가 실제로 물고 있다는 증거다.
 
-미등록 요청은 기본이 `'warn'`(통과)이다. 특정 파일에서 누락을 강하게 잡으려면
-그 파일에서만 `server.listen({ onUnhandledRequest: 'error' })` 로 덮는다.
+미등록 요청은 **테스트를 실패시킨다** — `vitest.setup.tsx` 가 `onUnhandledRequest: 'error'` 로 띄운다.
+URL 오타가 경고만 남기고 통과하는 일을 막으려는 것이다. 파일에서 이 값을 낮추지 않는다.
 
 ### 핸들러는 "파일" 이 아니라 "배열" 이다
 
@@ -187,12 +192,12 @@ http.post(`${BASE}/crews/:crewId/requests/:id/accept`, ({ params }) => {
 - **first-match-wins** — 앞에서 매칭되면 뒤쪽은 도달하지 않는다
 - `server.use()` 는 **앞에 얹는다** → 초기 배열을 가린다
 - `afterEach` 의 `resetHandlers()` 가 얹은 것만 걷어낸다
-- 등록 안 된 경로 → 실제 소켓 연결 시도 → 실패
+- 등록 안 된 경로 → `onUnhandledRequest: 'error'` 로 그 테스트가 실패
 
 ### "요청이 안 나갔다" 를 단언하려면 그 mock 을 등록해야 한다
 
 ```ts
-// ❌ 등록 안 하면 엉뚱한 요청이 전역 핸들러로 조용히 흘러가 이 단언이 무의미하게 통과한다
+// ❌ 등록 안 하면 요청을 잡을 자리가 없어 이 단언이 무엇을 본 것인지 알 수 없다
 expect(kickRequests).toHaveLength(0);
 
 // ✅ 그 엔드포인트를 명시적으로 등록해서 요청을 잡을 자리를 만든다
