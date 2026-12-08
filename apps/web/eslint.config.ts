@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import boundaries from 'eslint-plugin-boundaries';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
 import pluginReact from 'eslint-plugin-react';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
@@ -61,6 +62,11 @@ export default defineConfig([
       'react/react-in-jsx-scope': 'off',
       'react/prop-types': 'off',
     },
+  },
+  // 접근성 정적 검사. 대비 같은 시각 규칙은 못 잡는다 — 그건 프리셋 토큰이 고정한다.
+  {
+    files: ['**/*.{jsx,tsx}'],
+    ...jsxA11y.flatConfigs.recommended,
   },
   // FSD 의존 방향 강제. 규칙 설명은 문서가 아니라 **여기가 단일 출처다.**
   {
