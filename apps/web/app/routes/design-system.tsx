@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { Camera, Heart, Search } from 'lucide-react';
 
 import { palette } from '@hands-our/config/tailwind-preset';
@@ -181,4 +182,6 @@ const DesignSystemPage = () => (
   </div>
 );
 
-export default DesignSystemPage;
+export const Route = createFileRoute('/design-system')({
+  component: DesignSystemPage,
+});

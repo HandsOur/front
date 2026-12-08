@@ -7,8 +7,8 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   {
-    // next-env.d.ts 는 Next 가 빌드마다 다시 쓴다. 고쳐도 되돌아가므로 린트 대상이 아니다.
-    ignores: ['node_modules/**', 'public/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts'],
+    // routeTree.gen.ts 는 TanStack Router 가 라우트를 바꿀 때마다 다시 쓴다. 고쳐도 되돌아가므로 린트 대상이 아니다.
+    ignores: ['node_modules/**', 'public/**', 'dist/**', '.tanstack/**', 'app/routeTree.gen.ts'],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],

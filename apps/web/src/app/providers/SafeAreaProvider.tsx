@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect } from 'react';
 
 import { getSafeArea, on } from '@hands-our/bridge/web';

@@ -6,12 +6,12 @@
  *
  * 식별 방식은 아직 미정이다(스펙 9절: 쿼리 vs User-Agent). **둘 다 여기서만 판정한다** —
  * 정해지면 고칠 파일은 이 하나다.
+ *
+ * SPA 모드라 판정은 브라우저에서 한다 (`location.search`, `navigator.userAgent`).
+ * 서버가 먼저 그린 화면이 없으므로 "브라우저용 요소가 그려졌다 사라지는" 깜빡임도 없다.
  */
 export const EMBED_QUERY_KEY = 'embed';
 export const EMBED_QUERY_VALUE = 'app';
-
-/** 미들웨어가 판정 결과를 실어 보내는 헤더. 레이아웃은 `searchParams` 를 못 읽어서 필요하다. */
-export const EMBED_HEADER = 'x-hands-our-embed';
 
 /** 앱 셸이 붙이는 User-Agent 조각. 네이티브 WebView 설정과 **같은 문자열이어야 한다.** */
 export const EMBED_UA_TOKEN = 'HandsOurApp';

@@ -22,7 +22,7 @@ model: sonnet
 
 0. **작업 전 필독 — 원문 3건을 Read 한다. 요약이나 기억으로 대체하지 않는다.**
    - `.claude/rules/testing.md` — 이 저장소의 경로·환경·도구·실행 명령
-     (`globals` 미설정 / jest-dom 매처 부재 / cleanup 비전역 / 전역 setup 이 이미 mock 하는 Next 모듈 2종 /
+     (`globals` 미설정 / jest-dom 매처 부재 / cleanup 비전역 / 전역 setup 에 MSW 외 mock 없음 /
       MSW 핸들러 절대 경로 / 레퍼런스로 복사할 파일)
    - `.claude/skills/testing/SKILL.md` — 층 배치·모킹 경계·격리·자가검증 원칙
    - `.claude/skills/testing/references/testing-anti-patterns.md` — AP1~AP15

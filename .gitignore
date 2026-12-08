@@ -3,7 +3,8 @@ node_modules/
 .pnpm-store/
 
 # 빌드 산출물
-.next/
+.tanstack/
+routeTree.gen.ts
 out/
 dist/
 build/
@@ -42,5 +43,3 @@ apps/mobile/ios/*.xcworkspace/xcuserdata/
 *.keystore
 !debug.keystore
 
-# next dev 가 매번 만드는 파일
-apps/web/AGENTS.md

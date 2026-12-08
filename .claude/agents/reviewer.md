@@ -82,7 +82,7 @@ pnpm --filter web exec eslint src -f json   # ruleId 가 boundaries/ 로 시작�
 □ 토큰을 화면 코드가 직접 다루지 않는가? (`shared/api/accessTokenProvider` 만 거친다. 장기 토큰은 웹으로 오지 않는다)
 □ 입력 유효성 검사? (zod 스키마)
 □ XSS 가능성? (dangerouslySetInnerHTML)
-□ 시크릿 하드코딩? NEXT_PUBLIC_ 에 비밀값을 넣지 않았는가?
+□ 시크릿 하드코딩? VITE_ 환경변수에 비밀값을 넣지 않았는가? (클라이언트 번들에 박힌다)
 ```
 
 ### 로직
@@ -98,12 +98,12 @@ pnpm --filter web exec eslint src -f json   # ruleId 가 boundaries/ 로 시작�
 □ 상태 변화가 의도적?
 ```
 
-### Next.js / React
+### TanStack Start / React
 
 ```
-□ 'use client' 를 필요한 잎에만 붙였는가? (트리 전체를 클라이언트로 만들지 않았는가)
-□ 서버 컴포넌트에서 브라우저 API/훅을 쓰지 않았는가?
-□ 라우트 파일에 로직이 들어가지 않았는가?
+□ SPA 에서 서버 전용을 가정하지 않았는가? (서버 함수 · 요청 헤더 · 서버 환경변수)
+□ 선택적 SSR(`ssr: true`)을 이유 없이 켜지 않았는가?
+□ 라우트 파일이 FSD Pages 연결만 하는가? (로직이 들어가지 않았는가)
 □ 불필요한 재연산 / 리렌더?
 ```
 

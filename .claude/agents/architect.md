@@ -29,7 +29,7 @@ model: opus
 - **의존 방향과 형제 슬라이스 금지는 `apps/web/eslint.config.ts` 에 error 로 박혀 있다.**
   이건 설계 옵션이 아니라 제약 조건이다. 설계안이 이 룰을 어기면 그 설계안이 틀린 것이다.
 - 공개 API: 슬라이스 밖에서는 `index.ts` 만 (린트 미적용, 규약)
-- Next 라우트: `apps/web/app/**/page.tsx` 는 FSD Pages 를 re-export 만 (린트 범위 밖, 규약)
+- 라우트 파일: `apps/web/app/routes/**` 는 FSD Pages 를 import 해서 연결만 (린트 범위 밖, 규약)
 
 전제를 바꾸는 제안(룰 완화, 레이어 추가 등)을 하려면 **먼저 사용자에게 근거와 비용을 제시하고 승인을 받는다.**
 자체 판단으로 뒤집지 않는다.

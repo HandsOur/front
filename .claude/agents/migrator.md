@@ -51,7 +51,7 @@ pages/*      → widgets/features     화면 조립 외의 로직이 페이지�
 2. **import 경로 갱신** — `@/features/crew/...` → `@/entities/crew` 형태로. 상대 경로로 도망가지 않는다
 3. **테스트 경로 미러링** — `__tests__/unit/{레이어}/{슬라이스}/...` 도 같이 옮긴다
 4. **역방향 발생 여부 확인** — 내린 파일이 원래 있던 레이어를 참조하고 있으면 그 참조부터 끊는다
-5. **Next 라우트 확인** — `apps/web/app/**/page.tsx` 의 re-export 대상이 바뀌었으면 갱신
+5. **라우트 파일 확인** — `apps/web/app/routes/**` 가 import 하는 FSD Pages 대상이 바뀌었으면 갱신
 
 > 4번을 건너뛰면 "옮겼더니 역방향 import 가 생겼다" 가 된다. 이동 전에 그 파일의 import 목록을 먼저 본다.
 

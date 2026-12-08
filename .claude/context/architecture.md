@@ -14,8 +14,8 @@
     │                                  │  네이티브가 window.__HANDS_OUR__ 주입 (app.init)
     │                                  │  → 토큰 · 안전 영역 · 지원 메서드
     ▼                                  ▼
- Next.js (apps/web) ── 같은 페이지가 양쪽에서 뜬다 ──
-    │  proxy.ts 가 임베드 여부를 헤더로 싣는다
+ TanStack Start SPA (apps/web) ── 같은 페이지가 양쪽에서 뜬다 ──
+    │  브라우저에서 detectEmbed() 로 임베드 여부를 판정한다
     ▼
  shared/api/common.ts  ──────────►  백엔드 API  (직접 호출. BFF 없음)
     ▲
@@ -32,7 +32,7 @@ entities/{도메인}/api/{도메인}.queries.ts
 entities/{도메인}/api/{name}Fetch.ts
   ↓
 shared/api/common.ts                         ← apiFetch(인증) / publicApiFetch(공개)
-  ↓ fetch(`${NEXT_PUBLIC_API_BASE_URL ?? '/api'}${path}`)
+  ↓ fetch(`${VITE_API_BASE_URL ?? '/api'}${path}`)
 백엔드
 ```
 
@@ -45,8 +45,6 @@ shared/api/common.ts                         ← apiFetch(인증) / publicApiFet
 | QueryClient 는 `useState` 로 한 번만 만든다. `refetchOnWindowFocus: false` · `staleTime` 60초 · `retry` 1 | `app/providers/QueryProvider.tsx` |
 | 실패 응답 본문의 모양(`message` · `code`)은 **아직 확정이 아니다** | `shared/api/common.ts` (`ApiErrorBody`) |
 
-> 형제 프로젝트 onsquad 는 백엔드가 모든 응답을 HTTP 200 으로 내려 본문의 `T003` 코드를 봤다.
-> **여기서는 그렇지 않다.** 그쪽 코드나 문서를 보고 봉투 판별을 옮겨 오지 않는다.
 
 조회는 TanStack Query 의 `queryOptions` / `useQuery` 를 그대로 쓴다.
 공통 mutation 래퍼나 중앙 에러 처리가 필요해지면 **먼저 논의하고** 만든다.
@@ -71,11 +69,11 @@ shared/api/common.ts                         ← apiFetch(인증) / publicApiFet
 탭 화면이 RN 으로 옮겨 가면서 탭 바를 그리던 레이아웃이 사라졌다. 웹뷰 페이지를 만들 때 다시 쓴다.
 
 ```
-요청 → proxy.ts ── detectEmbed() ──► 헤더 x-hands-our-embed: 1|0
+브라우저 ── detectEmbed({ searchParams, userAgent }) ──► 1|0
 ```
 
 - 판정은 `shared/lib/embed.ts` **한 곳**에서만 한다 (쿼리 `?embed=app` + User-Agent `HandsOurApp`).
-- 헤더로 싣는 이유 — App Router 의 `layout.tsx` 는 `searchParams` 를 못 받는다.
+- 서버 렌더가 없는 SPA 라 `location.search` · `navigator.userAgent` 를 브라우저에서 바로 읽는다. 헤더 전달(`proxy.ts`)은 없앴다.
 - 앱의 `WebViewScreen` 은 쿼리도 User-Agent 도 보내지 않는다. 식별 방식은 미정이다.
 
 ## 5. 브릿지 (`packages/bridge`)

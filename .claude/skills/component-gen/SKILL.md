@@ -117,7 +117,7 @@ const handleDelete = () => {
     return (
       <Alert
         isOpen={isOpen}
-        title="크루를 삭제할까요?"
+        title="즐겨찾기 한 수어 영상을 삭제할까요?"
         buttonSlot={
           <>
             <OverlayButton className={BUTTON.cancel} onClick={handleClose}>
@@ -184,8 +184,6 @@ import { BottomSheet } from '@/shared/ui/BottomSheet';
 필드 컴포넌트(`shared/ui/Input` 등)가 `useFormContext` 로 직접 꺼내 쓴다.
 
 ```tsx
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -265,11 +263,10 @@ useEffect(() => {
 
 ---
 
-## 7. 서버 컴포넌트 / 클라이언트 컴포넌트
+## 7. 렌더링 — SPA
 
-- 기본은 서버 컴포넌트다. 훅·이벤트 핸들러·브라우저 API 를 쓰는 **잎에만** `'use client'`.
-- `'use client'` 를 상위 레이아웃에 붙여 트리 전체를 클라이언트로 만들지 않는다.
-- 오버레이·폼·무한스크롤 컴포넌트는 사실상 항상 클라이언트다.
+- `apps/web` 은 SPA 라 모든 컴포넌트가 클라이언트에서 돈다. `'use client'` 를 쓰지 않는다.
+- 훅·이벤트 핸들러·브라우저 API 를 자유롭게 쓴다. 서버 전용 코드를 가정하지 않는다.
 
 ---
 
@@ -279,7 +276,7 @@ useEffect(() => {
 - [ ] shared 인데 도메인 용어를 쓰고 있지 않은가?
 - [ ] Props 인터페이스 정의 + 선택 props 에 기본값
 - [ ] Props 5개 초과면 설계 재검토, boolean 은 긍정형(`isOpen`, `hasError`)
-- [ ] `'use client'` 가 필요한 잎에만 붙었는가?
+- [ ] `'use client'` 를 붙이지 않았는가? (SPA 라 쓰지 않는다)
 - [ ] 색상/여백을 Tailwind 토큰으로 썼는가? (hex 하드코딩 금지)
 - [ ] 슬라이스 밖에서 쓰면 `index.ts` 에 노출했는가?
 - [ ] 컴포넌트 중첩이 2 depth 를 넘지 않는가? (넘으면 쪼갤 지점이다)

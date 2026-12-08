@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect } from 'react';
 
 import { install, notify } from '@hands-our/bridge/web';

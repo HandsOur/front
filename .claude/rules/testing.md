@@ -114,13 +114,12 @@ MSW 를 쓰는 훅/쿼리 통합테스트는 `__tests__/integration/hooks/{도�
 
 | 파일                                    | 제공                                                                                      |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `__tests__/vitest.setup.tsx`            | MSW 생명주기(`listen`/`resetHandlers`/`close`) + Next 모듈 mock 2종                        |
+| `__tests__/vitest.setup.tsx`            | MSW 생명주기(`listen`/`resetHandlers`/`close`)                                             |
 | `__tests__/setup/msw/server.ts`         | `setupServer(...signHandlers)`                   |
 | `__tests__/integration/utils/wrapper.tsx` | `createWrapper()` — `QueryClientProvider` (retry off, gcTime 0)                          |
 
-**전역 setup 이 이미 mock 하는 것** — `next/navigation`(`useRouter` · `usePathname` · `useSearchParams` ·
-`redirect` · `notFound`)과 `next/link`. **중복 mock 하지 않는다.** 다른 값이 필요할 때만 그 파일에서 덮는다.
-`next/image` · `next/headers` · `next/server` 는 mock 돼 있지 않다 — 필요해지면 전역 setup 에 올린다.
+**전역 setup 이 mock 하는 것은 없다** — MSW 생명주기만 있다. 라우터 mock 도 없다.
+테스트할 컴포넌트가 TanStack Router 훅(`useNavigate` · `Link` 등)을 쓰게 되면 그때 라우터 mock/wrapper 를 전역 setup 에 올린다.
 
 그 밖의 모듈 mock 을 어디에 둘지는 **`vi.mock` 판정 순서**가 정한다 —
 시나리오마다 값이 달라지거나 그 테스트가 직접 단언하는 스파이는 테스트 파일에 남기고,

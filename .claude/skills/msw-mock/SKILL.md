@@ -50,7 +50,7 @@ apps/web/__tests__/
 
 - **`msw` 의 날것 `http.*` 를 쓴다.** 이 저장소에는 헬퍼 레이어가 없다. 만들지도 마라
   (한 개 테스트를 위해 추상화를 세우면 다음 사람이 두 겹을 읽어야 한다).
-- **URL 은 절대 경로.** base 는 `http://localhost/api` 다 (`NEXT_PUBLIC_API_BASE_URL` 이 없을 때의 기본값 `/api`).
+- **URL 은 절대 경로.** base 는 `http://localhost/api` 다 (`VITE_API_BASE_URL` 이 없을 때의 기본값 `/api`).
   `vitest.config.mts` 의 `jsdom.url = 'http://localhost'` 가 origin 을 고정해 준다.
 - **전역 핸들러에는 성공 응답만 둔다.** 에러·빈 목록·특정 페이지는 테스트에서 `server.use()` 로 덮는다 (§4).
 - **응답 타입을 붙인다.** `HttpResponse.json<CrewListResponseProps>(...)` — 스펙 이탈을 `tsc` 가 먼저 잡는다.

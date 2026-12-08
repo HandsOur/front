@@ -34,7 +34,7 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
 /** 네트워크가 영영 안 돌아오면 무한 스피너가 된다. 15초에서 끊는다. */
 const TIMEOUT_MS = 15_000;

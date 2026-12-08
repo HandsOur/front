@@ -79,8 +79,6 @@ git commit -m "<메시지>"
 - 변경 항목 1
 - 변경 항목 2
 
-[이슈 연결 - 있는 경우]
-Closes #123
 ```
 
 ### Type 종류
@@ -99,22 +97,21 @@ Closes #123
 
 ```bash
 # 기능 추가
-feat: 크루 신청 수락/거절 기능 추가
+feat: 수어 동작 채첨 기능 추가
 
 # 버그 수정
 fix: 토큰 만료 시 중복 로그아웃되던 문제 수정
 
 # 리팩토링
-refactor: 크루 멤버 카드를 entities/member 로 이동
+refactor: 프로필 카드 컴포넌트를 entities/member 로 이동
 
 # 여러 항목 + 이슈 연결
-feat: 스쿼드 모집 공고 작성 기능
+feat: 수어 등록 작성 기능
 
 - 공고 작성 폼 (zod 검증)
-- 작성 후 모집 목록 invalidate
+- 작성 후 목록 invalidate
 - 목록 무한스크롤 연결
 
-Closes #123
 ```
 
 - 이슈 번호를 모르면 **붙이지 않는다.** 추측해서 넣지 않는다.
@@ -136,7 +133,7 @@ Closes #123
 
 - [ ] `git status` 확인 — 의도치 않은 파일 포함 여부
 - [ ] `.env`, `.env.local`, 시크릿 파일이 스테이징되지 않았는지 확인
-- [ ] 빌드·테스트 산출물이 섞이지 않았는지 확인 (`*.tsbuildinfo`, `coverage/`, `.next/`, `__tests__/fixtures/*.json`)
+- [ ] 빌드·테스트 산출물이 섞이지 않았는지 확인 (`*.tsbuildinfo`, `coverage/`, `dist/`, `.tanstack/`, `__tests__/fixtures/*.json`)
 - [ ] 관련된 파일만 staging area 에 올렸는지 확인
 - [ ] 타입/린트/테스트를 돌렸는지
 

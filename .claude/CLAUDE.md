@@ -35,7 +35,7 @@
 
 | 워크스페이스 | 패키지명 | 내용 |
 | --- | --- | --- |
-| `apps/web` | `web` | **Next.js 16 App Router** + React 19. 웹뷰로 띄울 페이지만 담는다 |
+| `apps/web` | `web` | **TanStack Start (SPA 모드)** + React 19. 웹뷰로 띄울 페이지만 담는다 |
 | `apps/mobile` | `@hands-our/mobile` | React Native 0.88. **화면 대부분이 여기 들어온다** (네이티브 탭 3개) |
 | `packages/config` | `@hands-our/config` | 공유 tsconfig + **디자인 토큰 프리셋** |
 | `packages/bridge` | `@hands-our/bridge` | 웹 ↔ 네이티브 계약. `/web` `/native` 서브경로 |
@@ -48,7 +48,7 @@
 
 ```
 app       →  전역 provider / layout / 글로벌 스타일
-pages     →  화면 조립 (FSD Pages 레이어. Next Pages Router 아님)
+pages     →  화면 조립 (FSD Pages 레이어)
 widgets   →  여러 feature 를 묶는 독립 UI 블록
 features  →  사용자 행위 1개 단위 (검색, 즐겨찾기 토글, 따라하기 …)
 entities  →  도메인 모델 + 그 도메인의 API/쿼리 (sign, category, favorite)
@@ -58,10 +58,9 @@ shared    →  도메인을 모르는 공용 자산 (ui, lib, api, config, types
 - **의존 방향(단방향)과 형제 슬라이스 금지는 `eslint-plugin-boundaries` 가 강제**한다.
   룰 원본은 `apps/web/eslint.config.ts` 이며, 문서에 방향표를 복사해 두지 않는다.
   확인: `pnpm --filter web exec eslint src`
-- **Next.js 라우팅은 `apps/web/app/`** — 라우트 파일은 FSD Pages 를 re-export 만 한다.
-  (`src/` 밖이라 린트가 못 잡는다. 리뷰에서 본다.)
-- `apps/web/pages/README.md` 는 Next 가 `src/pages` 를 Pages Router 로 오인하지 않게 막는
-  **의도된 더미 폴더**이다. 지우지 않는다.
+- **라우팅은 `apps/web/app/routes/`** (TanStack Router 파일 기반) — 라우트 파일은 FSD Pages 를
+  import 해서 `createFileRoute(path)({ component })` 로 연결만 한다. (`src/` 밖이라 린트가 못 잡는다. 리뷰에서 본다.)
+- `apps/web/app/routeTree.gen.ts` 는 라우터 플러그인이 만든다. 손으로 고치지 않는다.
 
 ---
 
@@ -76,7 +75,7 @@ shared    →  도메인을 모르는 공용 자산 (ui, lib, api, config, types
 - 웹뷰 페이지를 여는 화면은 `apps/mobile/src/screens/WebViewScreen.tsx` (`path` 하나를 받는다).
   **내비게이션에는 연결돼 있지 않다** — 어느 화면이 웹뷰인지 가르는 판별표(C-9)와 브릿지 범위(C-12)가 미정이다.
 - 판별표가 나오기 전에는 화면을 웹뷰로 만들지 묻는다. 짐작으로 `apps/web` 에 화면을 만들지 않는다.
-- `apps/web` 의 FSD 규칙 · 임베드 판정(`src/shared/lib/embed.ts`, `proxy.ts`)은 웹뷰 페이지를 만들 때 쓴다.
+- `apps/web` 의 FSD 규칙 · 임베드 판정(`src/shared/lib/embed.ts`, 브라우저에서 판정)은 웹뷰 페이지를 만들 때 쓴다.
 
 ### 2. 브릿지는 공개 API다 — 추가만 한다
 
@@ -118,9 +117,8 @@ shared    →  도메인을 모르는 공용 자산 (ui, lib, api, config, types
 
 ```
 apps/web/
-  app/              ← Next.js App Router (라우팅 전용, re-export 만)
-  pages/            ← Next Pages Router 차단용 더미 (README 만)
-  proxy.ts          ← 임베드 판정을 헤더로 (Next 16: middleware → proxy)
+  app/              ← TanStack Start srcDirectory (routes/ · router.tsx · routeTree.gen.ts. 연결만)
+  vite.config.mts   ← Vite + tanstackStart({ spa }) 설정
   src/
     app/            ← FSD App 레이어 (providers/, styles/)
     pages/ widgets/ features/ entities/ shared/
@@ -176,7 +174,7 @@ pnpm test
 pnpm format
 
 # apps/web 만
-pnpm --filter web dev            # next dev --turbopack (http://localhost:3000)
+pnpm --filter web dev            # vite dev (http://localhost:3000)
 pnpm --filter web test           # vitest run — 검증은 항상 이걸로
 pnpm --filter web build
 
@@ -210,16 +208,13 @@ pnpm --filter @hands-our/mobile test      # jest (웹은 vitest)
 - **커밋**: Conventional Commits + GitHub 이슈 번호 (`Closes #123`)
 
 > 상세 컨벤션 → [rules/conventions.md](rules/conventions.md)
->
-> `rules/` 와 `skills/` 의 예시 일부는 형제 프로젝트 **onsquad**(`~/Desktop/fsd-onsquad`)에서
-> 실측으로 얻은 것이라 크루·스쿼드 도메인을 그대로 쓴다. 교훈은 그대로 유효하므로
-> 핸즈아워 도메인으로 고쳐 쓰지 않는다 — 재본 적 없는 사실이 된다.
+
 
 ---
 
 ## 항상 지켜야 할 규칙
 
-1. **시크릿 절대 하드코딩 금지** — `NEXT_PUBLIC_*` 환경변수 사용
+1. **시크릿 절대 하드코딩 금지** — `VITE_*` 환경변수 사용 (클라이언트 번들에 박히므로 비밀값은 넣지 않는다)
 2. **FSD 린트 에러를 우회하지 않는다** — 상대 경로나 `eslint-disable` 로 넘기지 말고 코드를 옮긴다
 3. **패키지 매니저는 pnpm** — `yarn`/`npm` 을 문서·스크립트·프롬프트에 쓰지 않는다
 4. **스펙이 "미정"인 것을 코드로 먼저 정하지 않는다** — `open-questions.md` 를 보고, 정해야 하면 물어본다

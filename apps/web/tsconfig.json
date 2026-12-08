@@ -3,15 +3,14 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "esnext"],
+    "types": ["node", "vite/client"],
     "allowJs": true,
     "noEmit": true,
-    "jsx": "preserve",
-    "incremental": true,
-    "plugins": [{ "name": "next" }],
+    "jsx": "react-jsx",
     "paths": {
       "@/*": ["./src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "__tests__/e2e"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "__tests__/e2e", ".output", "dist"]
 }

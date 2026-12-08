@@ -53,7 +53,6 @@ pnpm --filter web exec eslint <변경 파일>
 - 오버레이: `overlay-kit` 의 `overlay.open()`. `OverlayProvider` 가 아직 연결돼 있지 않다 — 처음 쓸 때 보고한다
 - 스타일: Tailwind. 토큰 원본은 `packages/config/tailwind-preset.js`. 클래스 병합은 `cn()`.
   shadcn 원본(`shared/ui/ui/`)은 수정하지 않고 래퍼를 만든다
-- `'use client'` 는 필요한 잎 컴포넌트에만
 - 문구는 한국어 리터럴
 
 상세 → [../rules/conventions.md](../rules/conventions.md)

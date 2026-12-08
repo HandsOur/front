@@ -35,7 +35,7 @@ slice   = layer 바로 다음 세그먼트 (shared 는 슬라이스 없음)
 segment = ui | model | api | lib | config | types
 ```
 
-- `apps/web/app/**` 은 **레이어가 아니라 `next-route`** 로 표기한다.
+- `apps/web/app/**` 은 **레이어가 아니라 `route`** 로 표기한다.
 - `apps/web/__tests__/**` 는 `test`, `apps/mobile/**` 은 `mobile` 로 표기한다.
 
 ### 방향 위반은 직접 판정하지 마라 — 린트가 원본이다

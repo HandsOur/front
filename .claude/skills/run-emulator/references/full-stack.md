@@ -4,7 +4,7 @@
 전부 백그라운드로 띄우고, 각각 준비될 때까지 조건을 보며 기다린다.
 
 ```bash
-# 1) 웹 개발 서버 (Next, 3000)
+# 1) 웹 개발 서버 (Vite, 3000)
 pnpm --filter web dev
 
 # 2) 에뮬레이터 (SKILL.md 3단계 참조)
@@ -33,7 +33,7 @@ adb devices | tail -n +2
 
 백엔드는 별도 저장소에서 개발 중이다. 붙이게 되면:
 
-- 웹의 `NEXT_PUBLIC_API_BASE_URL` 이 어디를 가리키는지 확인한다
+- 웹의 `VITE_API_BASE_URL` 이 어디를 가리키는지 확인한다
 - Android 는 그 포트도 `adb reverse` 로 잇는다
 
 ## 식별자

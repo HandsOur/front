@@ -151,7 +151,7 @@ done
 > **탭 화면은 네이티브라 Metro 만 있으면 뜬다.** 웹 개발 서버는 웹뷰 페이지를 볼 때만 필요하다.
 > 웹뷰는 개발 빌드에서 `http://localhost:3000` 을 연다 (`apps/mobile/src/shared/config/env.ts`).
 
-### 웹 개발 서버 (Next)
+### 웹 개발 서버 (Vite)
 
 ```bash
 lsof -ti:3000 -sTCP:LISTEN >/dev/null || (pnpm --filter web dev &)

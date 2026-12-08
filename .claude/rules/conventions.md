@@ -8,7 +8,7 @@
 
 ## 주요 라이브러리
 
-- **프레임워크**: Next.js 16 App Router + React 19 + TypeScript
+- **프레임워크**: TanStack Start (SPA 모드) + Vite + React 19 + TypeScript
 - **서버 상태**: TanStack Query v5 (`@tanstack/react-query`)
 - **전역 클라이언트 상태**: React Context (`src/app/providers/`)
 - **폼**: react-hook-form + **zod** (`@hookform/resolvers/zod`)
@@ -45,7 +45,7 @@ app → pages → widgets → features → entities → shared
 
 1. **슬라이스 밖에서는 공개 API(`index.ts`)만 import 한다.**
    `@/features/crew/home/ui/CrewHome` 같은 우회는 린트를 통과하므로 리뷰에서 잡는다.
-2. **Next 라우트(`app/**/page.tsx`)는 FSD Pages 를 re-export 만 한다.** `src/` 밖이라 룰 범위 밖이다.
+2. **라우트 파일(`app/routes/**`)은 FSD Pages 를 import 해서 연결만 한다.** `createFileRoute(path)({ component })` 외 로직을 넣지 않는다. `src/` 밖이라 룰 범위 밖이다.
 
 ```bash
 pnpm --filter web exec eslint src   # 위반 확인
@@ -76,7 +76,7 @@ pnpm --filter web exec eslint src   # 위반 확인
 | 컴포넌트 / 타입 / 인터페이스 | PascalCase | `CrewHeader`, `CrewListResponseProps` |
 | 함수 / 변수 / 훅 | camelCase | `crewListGetFetch`, `useCrewRequestMutation` |
 | 상수 | UPPER_SNAKE_CASE | `APPBAR_HEIGHT`, `OVERLAY_ANIMATION_DURATION` |
-| 환경변수 | UPPER_SNAKE_CASE, `NEXT_PUBLIC_` 접두 | `NEXT_PUBLIC_API_BASE_URL` |
+| 환경변수 | UPPER_SNAKE_CASE, `VITE_` 접두 | `VITE_API_BASE_URL` |
 | 레이어 / 세그먼트 폴더 | 소문자 | `entities/`, `features/`, `ui/`, `model/` |
 | 슬라이스 폴더 | kebab-case | `features/auth/change-password`, `features/crew/announce-detail` |
 | widgets / shared/ui 폴더 | PascalCase | `widgets/CrewList/`, `shared/ui/BottomSheet/` |
@@ -183,7 +183,7 @@ shared/api/common.ts                        ← fetch 기반 ApiClient
 ```
 
 - `apiFetch` (인증) / `publicApiFetch` (비인증) 두 인스턴스를 사용한다.
-- **백엔드를 직접 호출한다** (BFF 없음). base 는 `NEXT_PUBLIC_API_BASE_URL`, 없으면 `/api` 이다.
+- **백엔드를 직접 호출한다** (BFF 없음). base 는 `VITE_API_BASE_URL`, 없으면 `/api` 이다.
 - **백엔드는 HTTP 상태코드를 지킨다.** 성공/실패는 `response.ok` 로 가르고, 실패는 `ApiError` 로 던진다.
   분기는 **`error.status`** 로 한다 — 메시지 문자열로 분기하지 않는다.
 - 토큰 만료는 **401** 이다 (`shared/lib/auth/isTokenExpiredError.ts`). `common.ts` 가 한 번만 갱신하고 재시도한다.
@@ -255,11 +255,12 @@ zod 는 실패한 검사를 **전부** 모으므로(yup 은 첫 실패에서 멈
 
 ---
 
-## 서버 컴포넌트 / 클라이언트 컴포넌트
+## 렌더링 — SPA
 
-- Next App Router 기본은 **서버 컴포넌트**이다.
-- 훅·이벤트 핸들러·브라우저 API 를 쓰는 컴포넌트에만 파일 최상단에 `'use client'` 를 붙인다.
-- `'use client'` 를 상위로 끌어올려 트리 전체를 클라이언트로 만들지 않는다 — 필요한 잎(leaf)에만 붙인다.
+- `apps/web` 은 TanStack Start **SPA 모드**다. 런타임에 서버가 없고 빌드 결과(`dist/client`)는 정적 파일이다.
+- React Server Components 가 없으므로 `'use client'` 를 쓰지 않는다.
+- 특정 페이지가 정말 서버 렌더를 필요로 할 때만 라우트에 `ssr: true`(선택적 SSR)를 켠다. 이유를 주석에 적는다.
+- `VITE_*` 환경변수는 클라이언트 번들에 박힌다. 비밀값을 넣지 않는다.
 
 ---
 
@@ -284,9 +285,3 @@ JSX는 **이벤트 → 상태 → UI** 순서로 위에서 아래로 읽히도�
 - 동일한 코드가 3회 이상 반복되면 리팩토링 또는 공통화를 검토한다.
 - shadcn 원본(`shared/ui/ui/`)은 직접 수정하지 않고, 옆에 래퍼(`shared/ui/{Name}/`)를 만들어 확장한다.
 
----
-
-## 다국어(i18n)
-
-**문구는 한국어 리터럴로 직접 작성**한다.
-i18n 도입이 필요해지면 먼저 논의한다.
