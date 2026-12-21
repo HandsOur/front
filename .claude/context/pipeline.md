@@ -118,7 +118,7 @@ Orchestrator 가 **위임 전** 직접 수행 (subagent-routing 의 사전 수�
 ### 의존성 있는 경우 → 순차 실행
 
 ```
-gh issue view {번호}
+Linear 이슈 조회 (HAN-{번호})
   ↓
 [Orchestrator 판단 — 어느 레이어/슬라이스 작업인가]
   ↓

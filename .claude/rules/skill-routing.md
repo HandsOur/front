@@ -162,21 +162,22 @@
   → 설치된 것 중에서만 선택지를 낸다 — 없는 기종을 지어내지 않는다
 ```
 
-### GitHub 이슈 / PR 조회
+### Linear 이슈 / GitHub PR 조회
 
-**의도**: 이슈 내용 확인, PR 상태 확인 등 GitHub 조회
+**의도**: 이슈 내용 확인, PR 상태 확인
 
 ```
 트리거 예시:
-  "이슈 123번" | "#123 뭐야" | "PR 상태 봐줘" | "이 이슈 내용 정리해줘"
+  "HAN-12 작업해줘" | "HAN-12 뭐야" | "PR 상태 봐줘" | "이 이슈 내용 정리해줘"
 
 라우팅:
-  → 별도 skill 없음. `gh` CLI 를 직접 사용한다
-    gh issue view <번호>
+  → 별도 skill 없음
+  → 이슈: Linear MCP 로 조회한다 (팀 키 HAN). 연결이 안 돼 있으면 사용자에게 이슈 내용을 묻는다
+  → PR: `gh` CLI 를 쓴다
     gh pr view <번호> / gh pr list
   → 조회 결과를 다음 작업(코드 작성, /commit)에 체이닝한다
 
-> 이 프로젝트는 **GitHub 만** 사용한다. 다른 이슈 트래커를 가정하지 않는다.
+> 이슈는 **Linear**, 코드·PR 은 **GitHub** 다. GitHub Issues 는 쓰지 않는다.
 ```
 
 ### 대형 작업 (3개 이상 슬라이스/레이어)
@@ -203,7 +204,7 @@
 ## 체이닝 규칙
 
 ```
-gh issue view <번호> → [작업 파악] → 적절한 skill 호출
+Linear 이슈 조회 (HAN-n) → [작업 파악] → 적절한 skill 호출
                                       ├─ 개발 작업이면 → /conventions, /business-logic 또는 /component-gen
                                       ├─ 버그 수정이면 → /review-code 먼저
                                       └─ 완료 후 → /commit

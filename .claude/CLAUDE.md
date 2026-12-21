@@ -9,8 +9,8 @@
 
 - **프로젝트명**: 핸즈아워 (hands-our) — 한국수어(KSL) 영상 단어사전 · 학습 앱
 - **저장소**: <https://github.com/HandsOur/front> (GitHub)
-- **이슈 트래커**: GitHub Issues
-- **기본 브랜치**: `main` / 개발 브랜치: `develop`
+- **이슈 트래커**: **Linear** (팀 키 `HAN`, Linear MCP 로 조회). GitHub Issues 는 쓰지 않는다
+- **브랜치**: `<type>/han-<번호>-<작업명>` (앞부분은 Linear 에서 복사, 작업명은 영어 kebab-case. 예: `feat/han-12-search-bar`). 세팅 단계라 지금은 **`main` 으로 바로 PR** (`develop` 은 본격 개발부터)
 - **런타임**: Node **26.13.1** (`.nvmrc`). 루트 `engines` 는 `>=26`
 - **패키지 매니저**: **pnpm 9.6.0** (`node-linker=hoisted`) — npm/yarn 사용 금지
 
@@ -205,7 +205,7 @@ pnpm --filter @hands-our/mobile test      # jest (웹은 vitest)
 - **서버 상태**: TanStack Query v5 — `entities/{도메인}/api/{도메인}.queries.ts` 의 쿼리 팩토리
 - **폼**: react-hook-form + **zod** (`@hookform/resolvers/zod`)
 - **오버레이**: `overlay-kit`
-- **커밋**: Conventional Commits + GitHub 이슈 번호 (`Closes #123`)
+- **커밋**: Conventional Commits + Linear 이슈 키 (커밋 본문 끝에 `HAN-12`, PR 본문에 `Fixes HAN-12`)
 
 > 상세 컨벤션 → [rules/conventions.md](rules/conventions.md)
 
