@@ -35,7 +35,7 @@ description: 사용 가능한 모든 skill의 허브다. 작업 유형에 맞는
 
 - [humanizer](./humanizer/SKILL.md) — AI 티 나는 문장 다듬기 (프로젝트 문서/PR 본문)
 
-> 이슈/PR 조회는 별도 skill 없이 `gh` CLI 를 쓴다 (`gh issue view <번호>`, `gh pr view`).
+> 이슈 조회는 별도 skill 없이 Linear MCP 를 쓴다 (`HAN-<번호>`). PR 조회는 `gh pr view`.
 
 ## Context (읽기 전용 참조)
 

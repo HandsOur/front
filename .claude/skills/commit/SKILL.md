@@ -1,8 +1,8 @@
 ---
 name: commit
 description: 커밋 & GitHub 푸시 skill이다. "커밋해줘", "이거 푸시해줘", "변경사항 올려줘" 라고 하면 이 skill이 활성화된다.
-allowed-tools: Read, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(gh issue view:*), Bash(gh pr view:*), Bash(gh pr create:*)
-argument-hint: [issue-number]
+allowed-tools: Read, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(gh pr view:*), Bash(gh pr create:*)
+argument-hint: [HAN-이슈키]
 model: sonnet
 ---
 
@@ -18,17 +18,20 @@ model: sonnet
 > ⚠️ **자동 커밋 금지**: 사용자가 "커밋해줘" / `/commit` 으로 **명시적으로 지시**했을 때만 커밋한다.
 > spec/plan 문서, 소스, 테스트 모두 동일하며, 다른 스킬이 task별 commit step 을 지시해도 그 step 은 skip 한다.
 
-> 이 프로젝트는 **GitHub** 만 사용한다. 이슈도 GitHub Issues 다. 다른 이슈 트래커를 가정하지 않는다.
+> 이슈는 **Linear**(팀 키 `HAN`)에서 관리한다. GitHub Issues 는 쓰지 않는다.
+> 코드·브랜치·PR 은 GitHub 다. 둘은 이슈 키(`HAN-12`)로 연결된다.
 
 ---
 
 ## 커밋 실행 순서
 
-`$ARGUMENTS` 로 이슈 번호가 넘어오면 먼저 조회해서 작업 내용을 확인한다.
+**이슈 키를 먼저 정한다.** 아래 순서로 찾고, 어디에도 없으면 키 없이 커밋한다.
 
-```bash
-gh issue view <번호>
-```
+1. `$ARGUMENTS` 로 넘어온 키 (`HAN-12`)
+2. 현재 브랜치 이름 — 브랜치는 `<type>/han-<번호>-<작업명>` 이다 (`git branch --show-current`)
+
+키가 있으면 Linear MCP 로 이슈를 조회해 작업 내용과 커밋이 맞는지 확인한다.
+MCP 가 연결돼 있지 않으면 조회는 건너뛴다.
 
 **커밋 전에 반드시 staging 할 파일 목록을 사용자에게 보여주고 승인을 받는다.**
 
@@ -79,7 +82,12 @@ git commit -m "<메시지>"
 - 변경 항목 1
 - 변경 항목 2
 
+[이슈 키 - 있을 때만]
+HAN-12
 ```
+
+커밋 메시지에 이슈 키가 있으면 Linear 가 그 커밋을 이슈에 연결한다.
+이슈를 닫는 일은 커밋이 아니라 **PR 본문의 `Fixes HAN-12`** 가 한다 (아래 `PR 만들 때`).
 
 ### Type 종류
 
@@ -112,9 +120,11 @@ feat: 수어 등록 작성 기능
 - 작성 후 목록 invalidate
 - 목록 무한스크롤 연결
 
+HAN-12
 ```
 
-- 이슈 번호를 모르면 **붙이지 않는다.** 추측해서 넣지 않는다.
+- 이슈 키를 모르면 **붙이지 않는다.** 추측해서 넣지 않는다.
+- type 은 Linear 이슈의 Type 라벨과 맞춘다 (`Feature` → `feat`, `Fix` → `fix`, `Docs` → `docs` …).
 - **`Co-Authored-By: Claude …` 문구 추가 금지**
 - 제목은 50자 내외, 본문은 "무엇을" 보다 "왜" 를 적는다
 
@@ -123,9 +133,13 @@ feat: 수어 등록 작성 기능
 ## 브랜치 규칙
 
 - 브랜치는 **임의로 생성하지 않는다.** 필요하면 사용자에게 확인한다.
-- 기본 브랜치: `main` / 개발 브랜치: `develop`
+- 브랜치 이름은 `<type>/han-<번호>-<작업명>` 이다 (예: `feat/han-12-search-bar`).
+  - 앞부분 `<type>/han-<번호>` 는 Linear 이슈에서 복사한 것 그대로다. type 은 이슈의 Type 라벨에서 온다.
+  - `<작업명>` 은 **영어 kebab-case** 로 짧게 붙인다. 이슈 제목(한글)을 그대로 넣지 않는다 (URL·CI 에서 깨진다).
+  - 작업명을 짐작으로 정하지 않는다. 제안하고 사용자 확인을 받는다.
+- 지금(세팅 단계)은 **`main` 으로 바로 PR 을 보낸다.** `develop` 은 본격 개발이 시작되면 쓴다.
 - CI(`.github/workflows/test.yml`)는 `develop`, `main`, `feat/**`, `fix/**` push 와
-  `develop`/`main` 대상 PR 에서 돈다. 브랜치명이 저 패턴을 벗어나면 push 시 테스트가 돌지 않는다.
+  `develop`/`main` 대상 PR 에서 돈다. `chore/` · `docs/` 브랜치는 push 로는 안 돌고 PR 을 열면 돈다.
 
 ---
 
@@ -144,9 +158,10 @@ feat: 수어 등록 작성 기능
 ## PR 만들 때
 
 ```bash
-gh pr create --base develop --title "<제목>" --body "<설명>"
+gh pr create --base main --title "<제목>" --body "<설명>"
 gh pr view --web
 ```
 
-- PR 본문에 `Closes #123` 을 넣으면 머지 시 이슈가 자동으로 닫힌다.
+- 본문은 `.github/pull_request_template.md` 형식을 따른다. 첫 줄에 `Fixes HAN-12` 를 넣는다.
+  머지되면 Linear 이슈가 Done 으로 넘어간다. 이슈 키가 없으면 그 줄을 지운다.
 - CI(`.github/workflows/test.yml`)는 타입 체크 · 린트 · 테스트를 돈다.
