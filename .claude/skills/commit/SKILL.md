@@ -137,7 +137,7 @@ HAN-12
   - 앞부분 `<type>/han-<번호>` 는 Linear 이슈에서 복사한 것 그대로다. type 은 이슈의 Type 라벨에서 온다.
   - `<작업명>` 은 **영어 kebab-case** 로 짧게 붙인다. 이슈 제목(한글)을 그대로 넣지 않는다 (URL·CI 에서 깨진다).
   - 작업명을 짐작으로 정하지 않는다. 제안하고 사용자 확인을 받는다.
-- 지금(세팅 단계)은 **`main` 으로 바로 PR 을 보낸다.** `develop` 은 본격 개발이 시작되면 쓴다.
+- 작업 브랜치는 **`develop` 에서 따고 `develop` 으로 PR 을 보낸다.** `main` 은 배포할 때 `develop` → `main` PR 로만 들어간다.
 - CI(`.github/workflows/test.yml`)는 `develop`/`main` push 와 `develop`/`main` 대상 PR 에서 돈다.
   작업 브랜치는 type 과 상관없이 push 로는 안 돌고 PR 을 열면 돈다. PR 전에 CI 를 보고 싶으면 Draft PR 을 연다.
 
@@ -158,7 +158,7 @@ HAN-12
 ## PR 만들 때
 
 ```bash
-gh pr create --base main --title "<제목>" --body "<설명>"
+gh pr create --base develop --title "<제목>" --body "<설명>"
 gh pr view --web
 ```
 

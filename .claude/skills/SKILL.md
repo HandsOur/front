@@ -26,6 +26,7 @@ description: 사용 가능한 모든 skill의 허브다. 작업 유형에 맞는
 ## 협업 & Commit
 
 - [commit](./commit/SKILL.md) — 커밋 (푸시는 사용자가 직접 실행)
+- [linear-issue](./linear-issue/SKILL.md) — Linear 이슈 생성 (라벨 · 본문 · 브랜치 이름 제안)
 
 ## 기기
 
@@ -35,7 +36,7 @@ description: 사용 가능한 모든 skill의 허브다. 작업 유형에 맞는
 
 - [humanizer](./humanizer/SKILL.md) — AI 티 나는 문장 다듬기 (프로젝트 문서/PR 본문)
 
-> 이슈 조회는 별도 skill 없이 Linear MCP 를 쓴다 (`HAN-<번호>`). PR 조회는 `gh pr view`.
+> 이슈 생성은 `/linear-issue`. 이슈 조회는 별도 skill 없이 Linear MCP 를 쓴다 (`HAN-<번호>`). PR 조회는 `gh pr view`.
 
 ## Context (읽기 전용 참조)
 
