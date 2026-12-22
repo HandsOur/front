@@ -138,8 +138,8 @@ HAN-12
   - `<작업명>` 은 **영어 kebab-case** 로 짧게 붙인다. 이슈 제목(한글)을 그대로 넣지 않는다 (URL·CI 에서 깨진다).
   - 작업명을 짐작으로 정하지 않는다. 제안하고 사용자 확인을 받는다.
 - 지금(세팅 단계)은 **`main` 으로 바로 PR 을 보낸다.** `develop` 은 본격 개발이 시작되면 쓴다.
-- CI(`.github/workflows/test.yml`)는 `develop`, `main`, `feat/**`, `fix/**` push 와
-  `develop`/`main` 대상 PR 에서 돈다. `chore/` · `docs/` 브랜치는 push 로는 안 돌고 PR 을 열면 돈다.
+- CI(`.github/workflows/test.yml`)는 `develop`/`main` push 와 `develop`/`main` 대상 PR 에서 돈다.
+  작업 브랜치는 type 과 상관없이 push 로는 안 돌고 PR 을 열면 돈다. PR 전에 CI 를 보고 싶으면 Draft PR 을 연다.
 
 ---
 
