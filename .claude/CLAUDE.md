@@ -149,6 +149,7 @@ packages/bridge/    ← 웹 ↔ 네이티브 계약
 | 웹 ↔ RN 이관 동일성 리뷰         | `/review-parity`         |
 | 코드 설명                        | `/explain-code`          |
 | 커밋                             | `/commit`                |
+| Linear 이슈 생성                 | `/linear-issue`          |
 | 비즈니스 로직 구조 설계          | `/business-logic`        |
 | 컨벤션 / 어디에 둘지 질문        | `/conventions`           |
 | 에뮬레이터 / 시뮬레이터 기동      | `/run-emulator`          |
