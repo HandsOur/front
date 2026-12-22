@@ -10,7 +10,7 @@
 - **프로젝트명**: 핸즈아워 (hands-our) — 한국수어(KSL) 영상 단어사전 · 학습 앱
 - **저장소**: <https://github.com/HandsOur/front> (GitHub)
 - **이슈 트래커**: **Linear** (팀 키 `HAN`, Linear MCP 로 조회). GitHub Issues 는 쓰지 않는다
-- **브랜치**: `<type>/han-<번호>-<작업명>` (앞부분은 Linear 에서 복사, 작업명은 영어 kebab-case. 예: `feat/han-12-search-bar`). 세팅 단계라 지금은 **`main` 으로 바로 PR** (`develop` 은 본격 개발부터)
+- **브랜치**: `<type>/han-<번호>-<작업명>` (앞부분은 Linear 에서 복사, 작업명은 영어 kebab-case. 예: `feat/han-12-search-bar`). 작업 브랜치는 **`develop` 에서 따서 `develop` 으로 PR**. `main` 은 배포할 때 `develop` → `main` PR 로만 들어간다
 - **런타임**: Node **26.13.1** (`.nvmrc`). 루트 `engines` 는 `>=26`
 - **패키지 매니저**: **pnpm 9.6.0** (`node-linker=hoisted`) — npm/yarn 사용 금지
 
