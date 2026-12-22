@@ -1,0 +1,49 @@
+name: claude-review
+
+# PR 이 열리거나 Draft 에서 Ready 로 바뀔 때만 리뷰한다.
+# push 마다(synchronize) 돌리면 구독 사용량이 빨리 닳는다. 다시 받고 싶으면 Actions 에서 Re-run.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      # 인증은 Claude 구독 토큰이다 (`claude setup-token` 으로 만들어 secret 에 등록).
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            이 PR 을 리뷰해 줘. PR 브랜치는 이미 현재 디렉토리에 체크아웃돼 있어.
+
+            먼저 이 저장소 규칙을 읽어:
+            - .claude/CLAUDE.md
+            - .claude/rules/conventions.md
+            - .claude/skills/review-code/SKILL.md (리뷰 기준과 심각도 등급)
+
+            보는 것:
+            - 버그와 잘못된 동작
+            - 규칙 위반: FSD 레이어 방향, 브릿지 계약 삭제·시그니처 변경, 임의 hex 색, any / @ts-ignore / eslint-disable,
+              스펙에서 "미정"인 것을 코드로 정한 곳, 시크릿 하드코딩
+            - 테스트가 제목대로 검증하는지
+
+            쓰는 법:
+            - 한국어로, 짧게. 칭찬이나 요약 반복은 빼.
+            - 줄 단위 문제는 mcp__github_inline_comment__create_inline_comment (confirmed: true) 로 남겨.
+            - 전체 의견은 gh pr comment 로 한 번만 남겨. 문제가 없으면 "문제 없음" 한 줄.
+            - GitHub 댓글로만 남기고, 메시지로 리뷰 내용을 출력하지 마.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"
